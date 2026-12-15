@@ -2,2095 +2,2220 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="家族の懸賞ノート" />
+  <meta name="theme-color" content="#f97316" />
   <title>家族の懸賞・当選ノート</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- React & ReactDOM -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- Babel (ブラウザ上でJSXを変換) -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    :root {
+      --primary: #f97316;
+      --primary-dark: #ea580c;
+      --primary-light: #ffedd5;
+      --coral: #fb7185;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    /* ヘッダー */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f59e0b, #f97316, #fb7185);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(249, 115, 22, 0.28);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #f43f5e);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.3);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+
+    /* 4タブナビゲーション */
+    .nav-tabs {
+      max-width: 760px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 0 8px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--primary-dark);
+      border-bottom-color: var(--primary);
+      background: rgba(255, 237, 213, 0.35);
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 800;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* メインコンテナ */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* 検索・ツールバー */
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 34px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    /* カード共通 */
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-top {
+      padding: 14px 16px 12px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-maker {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .badge-place {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-limit {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .badge-limit.urgent {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-slots {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .card-icon-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      padding: 6px;
+      border-radius: 8px;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .icon-btn.danger:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .item-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 4px 0 8px;
+      line-height: 1.4;
+    }
+
+    .item-subinfo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .item-subinfo span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .item-memo {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #475569;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #f1f5f9;
+    }
+
+    /* 家族4人「田」の字グリッド（2列×2行） */
+    .family-grid-area {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .ta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .member-cell {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .member-cell.is-excluded {
+      background: #f1f5f9;
+      opacity: 0.65;
+    }
+
+    .member-cell.is-won {
+      background: #fffbeb;
+      border-color: #fbbf24;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.15);
+    }
+
+    .member-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .member-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .member-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .member-name {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .member-status-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tag-won {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .tag-excluded {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .member-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .btn-win {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(249, 115, 22, 0.25);
+    }
+
+    .btn-win.won-active {
+      background: #d97706;
+    }
+
+    .btn-exclude {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-exclude.excluded-active {
+      background: #475569;
+      color: #fff;
+      border-color: #475569;
+    }
+
+    .btn-back-won {
+      width: 100%;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      padding: 7px 8px;
+    }
+
+    .btn-back-won:hover {
+      background: #ffe4e6;
+    }
+
+    /* 履歴・集計タブ */
+    .filter-card {
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .period-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-input, .date-input {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      font-family: inherit;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .range-row input {
+      flex: 1;
+      min-width: 125px;
+    }
+
+    .summary-banner {
+      background: linear-gradient(135deg, #f97316, #fb7185);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+    }
+
+    .summary-banner-label {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .summary-banner-value {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .summary-banner-count {
+      text-align: right;
+    }
+
+    .summary-banner-count strong {
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .member-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .stat-amount {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .stat-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-item-left {
+      min-width: 0;
+    }
+
+    .history-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 3px;
+    }
+
+    .history-item-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-price {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ea580c;
+      flex-shrink: 0;
+    }
+
+    /* 空状態 */
+    .empty-state {
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-sub);
+    }
+
+    .empty-state h3 {
+      margin: 10px 0 4px;
+      font-size: 15px;
+      color: #334155;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+      padding: 11px;
+      font-size: 14px;
+    }
+
+    /* 家族設定行 */
+    .family-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .color-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .color-dot.selected {
+      border-color: #0f172a;
+      transform: scale(1.12);
+    }
+
+    /* バックアップセクション */
+    .backup-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .backup-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      color: #0f172a;
+    }
+
+    .backup-desc {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0 0 12px;
+    }
+
+    .backup-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .backup-btn {
+      width: 100%;
+      padding: 10px 12px;
+      justify-content: flex-start;
+      font-size: 13px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+    }
+
+    .backup-btn:hover {
+      background: #f8fafc;
+    }
+
+    .paste-area {
+      width: 100%;
+      min-height: 76px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      resize: vertical;
+      margin-bottom: 6px;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      z-index: 60;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-msg {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .toast-undo {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
-  <div id="root"></div>
+<body>
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+  <!-- ヘッダー -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+            <path d="M12 8v13"></path>
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+          </svg>
+        </div>
+        <h1 class="brand-title">家族の懸賞・当選ノート</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-ghost" id="openFamilyBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>家族設定</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="openCreateBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          <span>新規登録</span>
+        </button>
+      </div>
+    </div>
 
-    // 外部ライブラリ依存なしで確実に描画するインラインSVGアイコンコンポーネント
-    function Icon({ name, className = "w-4 h-4", strokeWidth = 2 }) {
-      const commonProps = {
-        className,
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth,
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        viewBox: "0 0 24 24",
+    <!-- 4タブナビゲーション -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="active">
+        <span>抽選中</span>
+        <span class="tab-badge" id="badge-active">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="won">
+        <span>当選</span>
+        <span class="tab-badge" id="badge-won">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="history">
+        <span>履歴</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="ended">
+        <span>終了</span>
+        <span class="tab-badge" id="badge-ended">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- メインエリア -->
+  <main id="appMain"></main>
+
+  <!-- 新規登録・編集モーダル -->
+  <div class="modal-backdrop" id="campaignModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="campaignModalTitle">新規懸賞の登録</h2>
+        <button type="button" class="icon-btn" id="closeCampaignModal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <form id="campaignForm">
+        <input type="hidden" id="editCampaignId" />
+        <div class="form-group">
+          <label class="form-label" for="inputMaker">メーカー名・主催</label>
+          <input type="text" id="inputMaker" class="form-control" placeholder="例：サントリー、カルビー" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputItem">商品名・賞品内容</label>
+          <input type="text" id="inputItem" class="form-control" placeholder="例：えらべるPay 1,000円分" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputPlace">応募場所・方法</label>
+          <input type="text" id="inputPlace" class="form-control" placeholder="例：LINE、ハガキ、〇〇スーパー" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="inputPrice">単価（円）</label>
+            <input type="number" id="inputPrice" class="form-control" min="0" step="1" placeholder="1000" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputSlots">当選人数（枠数）</label>
+            <input type="number" id="inputSlots" class="form-control" min="1" max="50" value="1" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="inputStart">応募開始日</label>
+            <input type="date" id="inputStart" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputEnd">応募締切日</label>
+            <input type="date" id="inputEnd" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputMemo">メモ（条件・レシート情報など）</label>
+          <input type="text" id="inputMemo" class="form-control" placeholder="例：対象商品含む500円以上レシート" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelCampaignModal">キャンセル</button>
+          <button type="submit" class="btn btn-primary">保存する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 家族設定＆バックアップモーダル -->
+  <div class="modal-backdrop" id="familyModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title">家族設定・データ保存</h2>
+        <button type="button" class="icon-btn" id="closeFamilyModal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">家族4人の名前とテーマカラー</label>
+        <div id="familyEditList"></div>
+        <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 6px;" id="saveFamilyBtn">
+          家族設定を保存
+        </button>
+      </div>
+
+      <!-- 強化されたバックアップ機能 -->
+      <div class="backup-section">
+        <h3 class="backup-title">データのバックアップと復元</h3>
+        <p class="backup-desc">
+          スマホの機種変更やブラウザのデータ消去に備えて、お好きなフォルダやメモアプリへバックアップを保管できます。
+        </p>
+
+        <div class="backup-btn-grid">
+          <button type="button" class="btn backup-btn" id="btnSaveFilePicker">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>保存先を選んでファイル保存</span>
+          </button>
+
+          <button type="button" class="btn backup-btn" id="btnCopyBackup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>データをコピー（メモ等に貼付）</span>
+          </button>
+
+          <label class="btn backup-btn" style="cursor: pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span>ファイルから復元</span>
+            <input type="file" id="inputRestoreFile" accept=".json,application/json" style="display: none;" />
+          </label>
+        </div>
+
+        <div>
+          <label class="form-label" for="pasteBackupArea">貼り付けて復元（コピーした文字を貼付）</label>
+          <textarea id="pasteBackupArea" class="paste-area" placeholder='{"members":[...],"campaigns":[...]} のテキストを貼り付け'></textarea>
+          <button type="button" class="btn btn-ghost" style="width: 100%;" id="btnRestorePaste">
+            貼り付けたデータで復元する
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知（Undo対応） -->
+  <div class="toast" id="toastBox">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button type="button" class="toast-undo" id="toastUndoBtn" style="display: none;">元に戻す</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 既存データと互換性を保つ localStorage キー
+      const STORAGE_KEYS = {
+        CAMPAIGNS: 'kensho_app_campaigns_v1',
+        MEMBERS: 'kensho_app_members_v1'
       };
 
-      switch (name) {
-        case "gift":
-          return (
-            <svg {...commonProps}>
-              <rect x="3" y="8" width="18" height="4" rx="1" />
-              <path d="M12 8v13" />
-              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
-              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
-            </svg>
-          );
-        case "users":
-          return (
-            <svg {...commonProps}>
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          );
-        case "plus":
-          return (
-            <svg {...commonProps}>
-              <path d="M5 12h14" />
-              <path d="M12 5v14" />
-            </svg>
-          );
-        case "clock":
-          return (
-            <svg {...commonProps}>
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-          );
-        case "trophy":
-          return (
-            <svg {...commonProps}>
-              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-              <path d="M4 22h16" />
-              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-            </svg>
-          );
-        case "coins":
-          return (
-            <svg {...commonProps}>
-              <circle cx="8" cy="8" r="6" />
-              <path d="M18.09 10.37A6 6 0 1 1 10.34 18" />
-              <path d="M7 6h1v4" />
-              <path d="m16.71 13.88.7.71-2.82 2.82" />
-            </svg>
-          );
-        case "archive":
-          return (
-            <svg {...commonProps}>
-              <rect width="20" height="5" x="2" y="3" rx="1" />
-              <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
-              <path d="M10 12h4" />
-            </svg>
-          );
-        case "sparkles":
-          return (
-            <svg {...commonProps}>
-              <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-            </svg>
-          );
-        case "search":
-          return (
-            <svg {...commonProps}>
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-          );
-        case "building-2":
-          return (
-            <svg {...commonProps}>
-              <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
-              <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
-              <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
-              <path d="M10 6h4" />
-              <path d="M10 10h4" />
-              <path d="M10 14h4" />
-              <path d="M10 18h4" />
-            </svg>
-          );
-        case "map-pin":
-          return (
-            <svg {...commonProps}>
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-          );
-        case "edit-3":
-          return (
-            <svg {...commonProps}>
-              <path d="M12 20h9" />
-              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-            </svg>
-          );
-        case "trash-2":
-          return (
-            <svg {...commonProps}>
-              <path d="M3 6h18" />
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-              <line x1="10" x2="10" y1="11" y2="17" />
-              <line x1="14" x2="14" y1="11" y2="17" />
-            </svg>
-          );
-        case "calendar":
-          return (
-            <svg {...commonProps}>
-              <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
-              <line x1="16" x2="16" y1="2" y2="6" />
-              <line x1="8" x2="8" y1="2" y2="6" />
-              <line x1="3" x2="21" y1="10" y2="10" />
-            </svg>
-          );
-        case "tag":
-          return (
-            <svg {...commonProps}>
-              <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-              <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-            </svg>
-          );
-        case "x-circle":
-          return (
-            <svg {...commonProps}>
-              <circle cx="12" cy="12" r="10" />
-              <path d="m15 9-6 6" />
-              <path d="m9 9 6 6" />
-            </svg>
-          );
-        case "rotate-ccw":
-          return (
-            <svg {...commonProps}>
-              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-            </svg>
-          );
-        case "filter":
-          return (
-            <svg {...commonProps}>
-              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-            </svg>
-          );
-        case "chevron-right":
-          return (
-            <svg {...commonProps}>
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          );
-        case "alert-circle":
-          return (
-            <svg {...commonProps}>
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" x2="12" y1="8" y2="12" />
-              <line x1="12" x2="12.01" y1="16" y2="16" />
-            </svg>
-          );
-        case "x":
-          return (
-            <svg {...commonProps}>
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          );
-        case "check":
-          return (
-            <svg {...commonProps}>
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          );
-        case "download":
-          return (
-            <svg {...commonProps}>
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" x2="12" y1="15" y2="3" />
-            </svg>
-          );
-        case "upload":
-          return (
-            <svg {...commonProps}>
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" x2="12" y1="3" y2="15" />
-            </svg>
-          );
-        default:
-          return null;
-      }
-    }
-
-    // 今日の日付を YYYY-MM-DD 形式で取得するヘルパー
-    const getTodayStr = () => {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    };
-
-    // 日付の加算ヘルパー（サンプルデータ生成用）
-    const addDaysStr = (days) => {
-      const date = new Date();
-      date.setDate(date.getDate() + days);
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, '0');
-      const d = String(date.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
-    };
-
-    // 金額フォーマット（日本円）
-    const formatYen = (amount) => {
-      const num = Number(amount) || 0;
-      return `¥${num.toLocaleString('ja-JP')}`;
-    };
-
-    // デフォルトの家族4人設定
-    const DEFAULT_MEMBERS = [
-      { id: 'm1', name: 'パパ', color: 'blue', bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300', bar: 'bg-blue-500' },
-      { id: 'm2', name: 'ママ', color: 'rose', bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-300', bar: 'bg-rose-500' },
-      { id: 'm3', name: '長男', color: 'emerald', bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-300', bar: 'bg-emerald-500' },
-      { id: 'm4', name: '次男', color: 'amber', bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300', bar: 'bg-amber-500' },
-    ];
-
-    const COLOR_PRESETS = [
-      { color: 'blue', label: 'ブルー', bg: 'bg-blue-100', text: 'text-blue-700', border: 'border-blue-300', bar: 'bg-blue-500' },
-      { color: 'rose', label: 'ピンク', bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-300', bar: 'bg-rose-500' },
-      { color: 'emerald', label: 'グリーン', bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-300', bar: 'bg-emerald-500' },
-      { color: 'amber', label: 'オレンジ', bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-300', bar: 'bg-amber-500' },
-      { color: 'purple', label: 'パープル', bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-300', bar: 'bg-purple-500' },
-      { color: 'cyan', label: 'シアン', bg: 'bg-cyan-100', text: 'text-cyan-700', border: 'border-cyan-300', bar: 'bg-cyan-500' },
-    ];
-
-    const PLATFORM_PRESETS = ['X (Twitter)', 'Instagram', 'LINE', 'WEB応募', 'ハガキ', '店頭・レシート', 'アプリ'];
-
-    // 初回起動時のサンプルデータ生成
-    const createInitialSampleData = () => {
-      const today = getTodayStr();
-      const lastMonthDate = addDaysStr(-32);
-      return [
-        {
-          id: 'camp_sample_1',
-          manufacturer: 'サントリー',
-          item: '特茶 1ケース（24本入）',
-          platform: 'LINE',
-          startDate: addDaysStr(-10),
-          endDate: addDaysStr(14),
-          unitPrice: 4200,
-          memo: 'レシート応募・毎日1回チャレンジ可能',
-          participants: {
-            m1: { status: 'pending', winDate: null, wonAmount: null },
-            m2: { status: 'won', winDate: today, wonAmount: 4200 },
-            m3: { status: 'pending', winDate: null, wonAmount: null },
-            m4: { status: 'not_participating', winDate: null, wonAmount: null },
-          },
-        },
-        {
-          id: 'camp_sample_2',
-          manufacturer: 'カルビー',
-          item: '大収穫祭 じゃがいも2kg＆オリジナルグッズ',
-          platform: 'ハガキ',
-          startDate: addDaysStr(-20),
-          endDate: addDaysStr(7),
-          unitPrice: 3000,
-          memo: '応募券12点分貼付',
-          participants: {
-            m1: { status: 'pending', winDate: null, wonAmount: null },
-            m2: { status: 'pending', winDate: null, wonAmount: null },
-            m3: { status: 'pending', winDate: null, wonAmount: null },
-            m4: { status: 'pending', winDate: null, wonAmount: null },
-          },
-        },
-        {
-          id: 'camp_sample_3',
-          manufacturer: '明治',
-          item: 'お菓子詰め合わせDXセット',
-          platform: 'X (Twitter)',
-          startDate: addDaysStr(-45),
-          endDate: addDaysStr(-5),
-          unitPrice: 2500,
-          memo: 'フォロー＆リポストキャンペーン',
-          participants: {
-            m1: { status: 'won', winDate: lastMonthDate, wonAmount: 2500 },
-            m2: { status: 'not_participating', winDate: null, wonAmount: null },
-            m3: { status: 'won', winDate: addDaysStr(-12), wonAmount: 2500 },
-            m4: { status: 'pending', winDate: null, wonAmount: null },
-          },
-        },
+      const COLOR_PALETTE = [
+        { id: 'blue', hex: '#3b82f6', bg: '#eff6ff', border: '#93c5fd', text: '#1d4ed8' },
+        { id: 'rose', hex: '#f43f5e', bg: '#fff1f2', border: '#fda4af', text: '#be123c' },
+        { id: 'emerald', hex: '#10b981', bg: '#ecfdf5', border: '#6ee7b7', text: '#047857' },
+        { id: 'amber', hex: '#f59e0b', bg: '#fffbeb', border: '#fcd34d', text: '#b45309' }
       ];
-    };
 
-    const STORAGE_KEY_CAMPAIGNS = 'kensho_app_campaigns_v1';
-    const STORAGE_KEY_MEMBERS = 'kensho_app_members_v1';
+      const DEFAULT_MEMBERS = [
+        { id: 'm1', name: 'パパ', color: 'blue' },
+        { id: 'm2', name: 'ママ', color: 'rose' },
+        { id: 'm3', name: '長男', color: 'emerald' },
+        { id: 'm4', name: '長女', color: 'amber' }
+      ];
 
-    function App() {
-      const [members, setMembers] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY_MEMBERS);
-          return saved ? JSON.parse(saved) : DEFAULT_MEMBERS;
-        } catch {
-          return DEFAULT_MEMBERS;
-        }
-      });
+      // 日付ユーティリティ
+      function getTodayStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
 
-      const [campaigns, setCampaigns] = useState(() => {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY_CAMPAIGNS);
-          return saved ? JSON.parse(saved) : createInitialSampleData();
-        } catch {
-          return createInitialSampleData();
-        }
-      });
+      function getCurrentMonthStr() {
+        return getTodayStr().slice(0, 7);
+      }
 
-      const [activeTab, setActiveTab] = useState('active'); // 'active' | 'won_list' | 'won' | 'ended'
-      const [todayDate, setTodayDate] = useState(getTodayStr());
+      function addDays(dateStr, days) {
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + days);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
 
-      // モーダル状態
-      const [isFormModalOpen, setIsFormModalOpen] = useState(false);
-      const [editingCampaign, setEditingCampaign] = useState(null);
-      const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
-      const [deleteConfirmId, setDeleteConfirmId] = useState(null);
+      function formatYen(num) {
+        return '¥' + (Number(num) || 0).toLocaleString('ja-JP');
+      }
 
-      // トースト通知
-      const [toast, setToast] = useState(null);
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
-      // 履歴フィルター状態
-      const [filterMemberId, setFilterMemberId] = useState('all');
-      const [filterPeriodMode, setFilterPeriodMode] = useState('all'); // 'all' | 'month' | 'range'
-      const [filterMonth, setFilterMonth] = useState(() => getTodayStr().slice(0, 7)); // YYYY-MM
-      const [filterStartDate, setFilterStartDate] = useState(() => `${getTodayStr().slice(0, 4)}-01-01`);
-      const [filterEndDate, setFilterEndDate] = useState(() => getTodayStr());
-      const [filterKeyword, setFilterKeyword] = useState('');
-
-      // 抽選中・終了検索フィルター
-      const [campaignSearch, setCampaignSearch] = useState('');
-
-      // localStorage 同期
-      useEffect(() => {
-        try {
-          localStorage.setItem(STORAGE_KEY_CAMPAIGNS, JSON.stringify(campaigns));
-        } catch (e) {
-          console.error('Failed to save campaigns:', e);
-        }
-      }, [campaigns]);
-
-      useEffect(() => {
-        try {
-          localStorage.setItem(STORAGE_KEY_MEMBERS, JSON.stringify(members));
-        } catch (e) {
-          console.error('Failed to save members:', e);
-        }
-      }, [members]);
-
-      const showToast = (message, type = 'success', undoAction = null) => {
-        setToast({ message, type, undoAction, id: Date.now() });
+      // アプリ状態
+      let state = {
+        members: [],
+        campaigns: [],
+        activeTab: 'active',
+        searchQuery: '',
+        historyPeriodMode: 'month', // 'month' | 'all' | 'range'
+        historyMonth: getCurrentMonthStr(),
+        historyStart: getCurrentMonthStr() + '-01',
+        historyEnd: getTodayStr(),
+        undoSnapshot: null,
+        toastTimer: null
       };
 
-      useEffect(() => {
-        if (!toast) return;
-        const timer = setTimeout(() => {
-          setToast(null);
-        }, 4500);
-        return () => clearTimeout(timer);
-      }, [toast]);
-
-      // 懸賞のステータス判定ロジック
-      const categorizedCampaigns = useMemo(() => {
-        const active = [];
-        const ended = [];
-
-        campaigns.forEach((camp) => {
-          const isExpired = camp.endDate && camp.endDate < todayDate;
-          const pendingMemberIds = members
-            .map((m) => m.id)
-            .filter((id) => camp.participants?.[id]?.status === 'pending');
-
-          const isAllResolved = pendingMemberIds.length === 0;
-
-          if (isExpired || isAllResolved) {
-            ended.push({
-              ...camp,
-              endReason: isExpired && !isAllResolved ? 'expired' : 'completed',
-              pendingCount: pendingMemberIds.length,
-            });
-          } else {
-            active.push({
-              ...camp,
-              pendingMemberIds,
-            });
+      // データ正規化（過去バージョンとの互換性担保）
+      function normalizeCampaign(c) {
+        const participants = {};
+        state.members.forEach((m) => {
+          const p = (c.participants && c.participants[m.id]) || {};
+          // wins配列対応（複数枠対応）
+          let wins = Array.isArray(p.wins) ? p.wins : [];
+          if (wins.length === 0 && p.status === 'won') {
+            wins = [{
+              id: 'w_' + m.id + '_' + (p.winDate || getTodayStr()),
+              winDate: p.winDate || getTodayStr(),
+              amount: p.wonAmount != null ? Number(p.wonAmount) : Number(c.unitPrice || 0)
+            }];
           }
-        });
-
-        active.sort((a, b) => (a.endDate || '9999-12-31').localeCompare(b.endDate || '9999-12-31'));
-        ended.sort((a, b) => (b.endDate || '').localeCompare(a.endDate || ''));
-
-        return { active, ended };
-      }, [campaigns, members, todayDate]);
-
-      // 当選レコード一覧の抽出
-      const allWinRecords = useMemo(() => {
-        const records = [];
-        campaigns.forEach((camp) => {
-          members.forEach((member) => {
-            const p = camp.participants?.[member.id];
-            if (p && p.status === 'won') {
-              records.push({
-                id: `${camp.id}_${member.id}`,
-                campaignId: camp.id,
-                memberId: member.id,
-                memberName: member.name,
-                memberObj: member,
-                manufacturer: camp.manufacturer,
-                item: camp.item,
-                platform: camp.platform,
-                winDate: p.winDate || todayDate,
-                amount: p.wonAmount !== null && p.wonAmount !== undefined ? Number(p.wonAmount) : Number(camp.unitPrice || 0),
-              });
-            }
-          });
-        });
-        records.sort((a, b) => (b.winDate || '').localeCompare(a.winDate || ''));
-        return records;
-      }, [campaigns, members, todayDate]);
-
-      // フィルター適用後の当選レコード
-      const filteredWinRecords = useMemo(() => {
-        return allWinRecords.filter((rec) => {
-          if (filterMemberId !== 'all' && rec.memberId !== filterMemberId) return false;
-          if (filterPeriodMode === 'month' && filterMonth) {
-            if (!rec.winDate || !rec.winDate.startsWith(filterMonth)) return false;
-          } else if (filterPeriodMode === 'range') {
-            if (filterStartDate && rec.winDate < filterStartDate) return false;
-            if (filterEndDate && rec.winDate > filterEndDate) return false;
-          }
-          if (filterKeyword.trim()) {
-            const kw = filterKeyword.trim().toLowerCase();
-            const hit =
-              rec.manufacturer.toLowerCase().includes(kw) ||
-              rec.item.toLowerCase().includes(kw) ||
-              rec.platform.toLowerCase().includes(kw) ||
-              rec.memberName.toLowerCase().includes(kw);
-            if (!hit) return false;
-          }
-          return true;
-        });
-      }, [allWinRecords, filterMemberId, filterPeriodMode, filterMonth, filterStartDate, filterEndDate, filterKeyword]);
-
-      // 集計データ計算
-      const analyticsData = useMemo(() => {
-        const periodFilteredBase = allWinRecords.filter((rec) => {
-          if (filterPeriodMode === 'month' && filterMonth) {
-            if (!rec.winDate || !rec.winDate.startsWith(filterMonth)) return false;
-          } else if (filterPeriodMode === 'range') {
-            if (filterStartDate && rec.winDate < filterStartDate) return false;
-            if (filterEndDate && rec.winDate > filterEndDate) return false;
-          }
-          if (filterKeyword.trim()) {
-            const kw = filterKeyword.trim().toLowerCase();
-            const hit =
-              rec.manufacturer.toLowerCase().includes(kw) ||
-              rec.item.toLowerCase().includes(kw) ||
-              rec.platform.toLowerCase().includes(kw) ||
-              rec.memberName.toLowerCase().includes(kw);
-            if (!hit) return false;
-          }
-          return true;
-        });
-
-        const familyGrandTotalAmount = periodFilteredBase.reduce((sum, r) => sum + r.amount, 0);
-        const familyGrandTotalCount = periodFilteredBase.length;
-
-        const perMemberTotals = members.map((m) => {
-          const mRecs = periodFilteredBase.filter((r) => r.memberId === m.id);
-          return {
-            member: m,
-            count: mRecs.length,
-            amount: mRecs.reduce((sum, r) => sum + r.amount, 0),
+          participants[m.id] = {
+            excluded: Boolean(p.excluded || p.status === 'not_participating'),
+            wins: wins
           };
         });
-
-        const monthlyMap = {};
-        allWinRecords
-          .filter((rec) => (filterMemberId === 'all' ? true : rec.memberId === filterMemberId))
-          .forEach((rec) => {
-            const ym = rec.winDate ? rec.winDate.slice(0, 7) : '不明';
-            if (!monthlyMap[ym]) {
-              monthlyMap[ym] = {
-                month: ym,
-                count: 0,
-                amount: 0,
-                byMember: { m1: 0, m2: 0, m3: 0, m4: 0 },
-              };
-            }
-            monthlyMap[ym].count += 1;
-            monthlyMap[ym].amount += rec.amount;
-            monthlyMap[ym].byMember[rec.memberId] = (monthlyMap[ym].byMember[rec.memberId] || 0) + rec.amount;
-          });
-
-        const monthlySummary = Object.values(monthlyMap).sort((a, b) => b.month.localeCompare(a.month));
 
         return {
-          familyGrandTotalAmount,
-          familyGrandTotalCount,
-          perMemberTotals,
-          monthlySummary,
+          id: c.id || 'camp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          manufacturer: c.manufacturer || '',
+          item: c.item || '',
+          platform: c.platform || '',
+          unitPrice: Number(c.unitPrice) || 0,
+          slots: Math.max(1, Number(c.slots) || 1),
+          startDate: c.startDate || '',
+          endDate: c.endDate || getTodayStr(),
+          memo: c.memo || '',
+          manualEnded: Boolean(c.manualEnded),
+          participants
         };
-      }, [allWinRecords, members, filterMemberId, filterPeriodMode, filterMonth, filterStartDate, filterEndDate, filterKeyword]);
+      }
 
-      // 操作ハンドラ：当選確定処理（確認なし即時移動）
-      const handleConfirmWin = (campaignId, memberId, winDate, wonAmount) => {
-        const targetCamp = campaigns.find((c) => c.id === campaignId);
-        const targetMember = members.find((m) => m.id === memberId);
-        if (!targetCamp || !targetMember) return;
-
-        setCampaigns((prev) =>
-          prev.map((camp) => {
-            if (camp.id !== campaignId) return camp;
-            return {
-              ...camp,
-              participants: {
-                ...camp.participants,
-                [memberId]: {
-                  status: 'won',
-                  winDate: winDate || todayDate,
-                  wonAmount: Number(wonAmount) || 0,
-                },
-              },
-            };
-          })
-        );
-
-        showToast(
-          `🎉 ${targetMember.name}が「${targetCamp.item}」に当選しました！`,
-          'success',
-          () => handleCancelWin(campaignId, memberId)
-        );
-      };
-
-      // 操作ハンドラ：不参加処理
-      const handleMarkNotParticipating = (campaignId, memberId) => {
-        const targetCamp = campaigns.find((c) => c.id === campaignId);
-        const targetMember = members.find((m) => m.id === memberId);
-        if (!targetCamp || !targetMember) return;
-
-        setCampaigns((prev) =>
-          prev.map((camp) => {
-            if (camp.id !== campaignId) return camp;
-            return {
-              ...camp,
-              participants: {
-                ...camp.participants,
-                [memberId]: {
-                  status: 'not_participating',
-                  winDate: null,
-                  wonAmount: null,
-                },
-              },
-            };
-          })
-        );
-
-        showToast(`${targetMember.name}を「不参加」にしました`, 'info', () => {
-          setCampaigns((prev) =>
-            prev.map((camp) => {
-              if (camp.id !== campaignId) return camp;
-              return {
-                ...camp,
-                participants: {
-                  ...camp.participants,
-                  [memberId]: { status: 'pending', winDate: null, wonAmount: null },
-                },
-              };
-            })
-          );
-        });
-      };
-
-      // 操作ハンドラ：当選取消（当選 → 抽選中へ戻す）
-      const handleCancelWin = (campaignId, memberId) => {
-        const targetCamp = campaigns.find((c) => c.id === campaignId);
-        const targetMember = members.find((m) => m.id === memberId);
-
-        setCampaigns((prev) =>
-          prev.map((camp) => {
-            if (camp.id !== campaignId) return camp;
-            return {
-              ...camp,
-              participants: {
-                ...camp.participants,
-                [memberId]: {
-                  status: 'pending',
-                  winDate: null,
-                  wonAmount: null,
-                },
-              },
-            };
-          })
-        );
-
-        if (targetCamp && targetMember) {
-          const isExpired = targetCamp.endDate && targetCamp.endDate < todayDate;
-          showToast(
-            isExpired
-              ? `↩️ ${targetMember.name}の当選を取り消しました（期間終了済みのため「終了」に戻りました）`
-              : `↩️ ${targetMember.name}の当選と金額を取り消し、「抽選中」ページに戻しました`,
-            'warning'
-          );
+      function loadData() {
+        try {
+          const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
+          if (savedMembers) {
+            const parsed = JSON.parse(savedMembers);
+            if (Array.isArray(parsed) && parsed.length === 4) {
+              state.members = parsed.map((m, idx) => ({
+                id: m.id || `m${idx + 1}`,
+                name: m.name || DEFAULT_MEMBERS[idx].name,
+                color: COLOR_PALETTE.some(cp => cp.id === m.color) ? m.color : DEFAULT_MEMBERS[idx].color
+              }));
+            } else {
+              state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+            }
+          } else {
+            state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
+          }
+        } catch (e) {
+          state.members = JSON.parse(JSON.stringify(DEFAULT_MEMBERS));
         }
-      };
 
-      // 懸賞の新規作成・更新保存
-      const handleSaveCampaign = (formData) => {
-        if (editingCampaign) {
-          setCampaigns((prev) =>
-            prev.map((camp) => {
-              if (camp.id !== editingCampaign.id) return camp;
-              const updatedParticipants = { ...camp.participants };
-              members.forEach((m) => {
-                const isChecked = formData.selectedMembers[m.id];
-                const currentStatus = updatedParticipants[m.id]?.status || 'not_participating';
-                if (isChecked && currentStatus === 'not_participating') {
-                  updatedParticipants[m.id] = { status: 'pending', winDate: null, wonAmount: null };
-                } else if (!isChecked && currentStatus === 'pending') {
-                  updatedParticipants[m.id] = { status: 'not_participating', winDate: null, wonAmount: null };
-                }
+        try {
+          const savedCamps = localStorage.getItem(STORAGE_KEYS.CAMPAIGNS);
+          if (savedCamps) {
+            const parsedCamps = JSON.parse(savedCamps);
+            if (Array.isArray(parsedCamps)) {
+              state.campaigns = parsedCamps.map(normalizeCampaign);
+              return;
+            }
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
+        // 初回サンプルデータ
+        const today = getTodayStr();
+        state.campaigns = [
+          normalizeCampaign({
+            id: 'sample_1',
+            manufacturer: 'サントリー',
+            item: '特茶 1ケース（24本入）',
+            platform: 'LINE応募',
+            unitPrice: 4200,
+            slots: 1,
+            startDate: addDays(today, -7),
+            endDate: addDays(today, 14),
+            memo: 'レシート応募・毎日チャレンジ可能',
+            participants: {
+              m1: { excluded: false, wins: [] },
+              m2: { excluded: false, wins: [] },
+              m3: { excluded: false, wins: [] },
+              m4: { excluded: true, wins: [] }
+            }
+          }),
+          normalizeCampaign({
+            id: 'sample_2',
+            manufacturer: 'カルビー',
+            item: '大収穫祭 じゃがいも2kg＆オリジナルグッズ',
+            platform: 'ハガキ応募',
+            unitPrice: 3000,
+            slots: 2,
+            startDate: addDays(today, -15),
+            endDate: addDays(today, 10),
+            memo: '応募券12点分貼付',
+            participants: {
+              m1: { excluded: false, wins: [{ id: 'w_init_1', winDate: today, amount: 3000 }] },
+              m2: { excluded: false, wins: [] },
+              m3: { excluded: false, wins: [] },
+              m4: { excluded: false, wins: [] }
+            }
+          })
+        ];
+        saveData();
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(state.members));
+          localStorage.setItem(STORAGE_KEYS.CAMPAIGNS, JSON.stringify(state.campaigns));
+        } catch (e) {
+          showToast('データの保存に失敗しました（容量制限等の可能性）');
+        }
+      }
+
+      function getMemberColor(colorId) {
+        return COLOR_PALETTE.find(c => c.id === colorId) || COLOR_PALETTE[0];
+      }
+
+      // トースト表示
+      function showToast(message, withUndo = false) {
+        const box = document.getElementById('toastBox');
+        const msgEl = document.getElementById('toastMsg');
+        const undoBtn = document.getElementById('toastUndoBtn');
+
+        msgEl.textContent = message;
+        undoBtn.style.display = withUndo ? 'inline-block' : 'none';
+        box.classList.add('show');
+
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          box.classList.remove('show');
+          state.undoSnapshot = null;
+        }, 4500);
+      }
+
+      document.getElementById('toastUndoBtn').addEventListener('click', () => {
+        if (state.undoSnapshot) {
+          state.campaigns = JSON.parse(state.undoSnapshot);
+          state.undoSnapshot = null;
+          saveData();
+          render();
+          document.getElementById('toastBox').classList.remove('show');
+          showToast('直前の操作を取り消しました');
+        }
+      });
+
+      // 懸賞の分類判定
+      function isCampaignEnded(camp) {
+        if (camp.manualEnded) return true;
+        const today = getTodayStr();
+        if (camp.endDate && camp.endDate < today) return true;
+        return false;
+      }
+
+      function getTotalWinsCount(camp) {
+        let total = 0;
+        state.members.forEach((m) => {
+          const p = camp.participants[m.id];
+          if (p && Array.isArray(p.wins)) total += p.wins.length;
+        });
+        return total;
+      }
+
+      // アクション：当選追加（確認なし即反映＋Undo）
+      function handleWinMember(campaignId, memberId) {
+        const camp = state.campaigns.find(c => c.id === campaignId);
+        const member = state.members.find(m => m.id === memberId);
+        if (!camp || !member) return;
+
+        state.undoSnapshot = JSON.stringify(state.campaigns);
+
+        const p = camp.participants[memberId];
+        p.excluded = false;
+        p.wins.push({
+          id: 'win_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          winDate: getTodayStr(),
+          amount: Number(camp.unitPrice) || 0
+        });
+
+        saveData();
+        render();
+        showToast(`🎉 ${member.name}が「${camp.item}」に当選しました！`, true);
+      }
+
+      // アクション：不参加トグル
+      function handleToggleExclude(campaignId, memberId) {
+        const camp = state.campaigns.find(c => c.id === campaignId);
+        const member = state.members.find(m => m.id === memberId);
+        if (!camp || !member) return;
+
+        state.undoSnapshot = JSON.stringify(state.campaigns);
+        const p = camp.participants[memberId];
+        p.excluded = !p.excluded;
+
+        saveData();
+        render();
+        showToast(
+          p.excluded ? `${member.name}を「不参加」にしました` : `${member.name}の「不参加」を解除しました`,
+          true
+        );
+      }
+
+      // アクション：当選から1枠戻す
+      function handleRevertWinSlot(campaignId, memberId, winId) {
+        const camp = state.campaigns.find(c => c.id === campaignId);
+        const member = state.members.find(m => m.id === memberId);
+        if (!camp || !member) return;
+
+        state.undoSnapshot = JSON.stringify(state.campaigns);
+        const p = camp.participants[memberId];
+        p.wins = p.wins.filter(w => w.id !== winId);
+
+        saveData();
+        render();
+        showToast(`↩️ ${member.name}の当選を取り消し「抽選中」に戻しました`, true);
+      }
+
+      // アクション：終了へ移動 / 抽選中へ戻す
+      function handleToggleManualEnd(campaignId) {
+        const camp = state.campaigns.find(c => c.id === campaignId);
+        if (!camp) return;
+        state.undoSnapshot = JSON.stringify(state.campaigns);
+        camp.manualEnded = !camp.manualEnded;
+        // 締切日が過去だった場合、抽選中に戻すなら今日に延長
+        if (!camp.manualEnded && camp.endDate < getTodayStr()) {
+          camp.endDate = getTodayStr();
+        }
+        saveData();
+        render();
+        showToast(camp.manualEnded ? '「終了」タブへ移動しました' : '「抽選中」タブへ戻しました', true);
+      }
+
+      // アクション：懸賞削除
+      function handleDeleteCampaign(campaignId) {
+        const camp = state.campaigns.find(c => c.id === campaignId);
+        if (!camp) return;
+        state.undoSnapshot = JSON.stringify(state.campaigns);
+        state.campaigns = state.campaigns.filter(c => c.id !== campaignId);
+        saveData();
+        render();
+        showToast(`「${camp.item}」を削除しました`, true);
+      }
+
+      // 残り日数バッジHTML
+      function renderDeadlineBadge(endDate) {
+        if (!endDate) return '';
+        const today = new Date(getTodayStr() + 'T00:00:00');
+        const end = new Date(endDate + 'T00:00:00');
+        const diff = Math.round((end - today) / (1000 * 60 * 60 * 24));
+        if (diff < 0) return `<span class="badge badge-maker">締切済 (${endDate})</span>`;
+        if (diff === 0) return `<span class="badge badge-limit urgent">本日締切！</span>`;
+        if (diff <= 3) return `<span class="badge badge-limit urgent">あと${diff}日 (${endDate.slice(5)})</span>`;
+        return `<span class="badge badge-limit">あと${diff}日 (${endDate.slice(5)})</span>`;
+      }
+
+      // ==================== 画面描画 ====================
+      function render() {
+        const activeCamps = state.campaigns.filter(c => !isCampaignEnded(c));
+        const endedCamps = state.campaigns.filter(c => isCampaignEnded(c));
+
+        // 当選枠カード一覧（1枠 = 1カード）
+        const winSlotCards = [];
+        state.campaigns.forEach((camp) => {
+          state.members.forEach((m) => {
+            const p = camp.participants[m.id];
+            if (p && p.wins && p.wins.length > 0) {
+              p.wins.forEach((winObj, idx) => {
+                winSlotCards.push({
+                  camp,
+                  winnerMember: m,
+                  winObj,
+                  slotLabel: p.wins.length > 1 ? `（${idx + 1}枠目）` : ''
+                });
               });
-              return {
-                ...camp,
-                manufacturer: formData.manufacturer,
-                item: formData.item,
-                platform: formData.platform,
-                startDate: formData.startDate,
-                endDate: formData.endDate,
-                unitPrice: Number(formData.unitPrice) || 0,
-                memo: formData.memo,
-                participants: updatedParticipants,
-              };
-            })
-          );
-          showToast('懸賞情報を更新しました', 'success');
-        } else {
-          const participants = {};
-          members.forEach((m) => {
-            participants[m.id] = {
-              status: formData.selectedMembers[m.id] ? 'pending' : 'not_participating',
-              winDate: null,
-              wonAmount: null,
-            };
+            }
           });
-          const newCampaign = {
-            id: `camp_${Date.now()}`,
-            manufacturer: formData.manufacturer,
-            item: formData.item,
-            platform: formData.platform,
-            startDate: formData.startDate,
-            endDate: formData.endDate,
-            unitPrice: Number(formData.unitPrice) || 0,
-            memo: formData.memo,
-            participants,
-          };
-          setCampaigns((prev) => [newCampaign, ...prev]);
-          showToast('新しい懸賞を登録しました！', 'success');
-          if (newCampaign.endDate >= todayDate) {
-            setActiveTab('active');
+        });
+        winSlotCards.sort((a, b) => (b.winObj.winDate || '').localeCompare(a.winObj.winDate || ''));
+
+        // バッジ更新
+        document.getElementById('badge-active').textContent = activeCamps.length;
+        document.getElementById('badge-won').textContent = winSlotCards.length;
+        document.getElementById('badge-ended').textContent = endedCamps.length;
+
+        // タブアクティブ状態
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+
+        const main = document.getElementById('appMain');
+        if (state.activeTab === 'active') {
+          main.innerHTML = renderActiveTab(activeCamps);
+        } else if (state.activeTab === 'won') {
+          main.innerHTML = renderWonTab(winSlotCards);
+        } else if (state.activeTab === 'history') {
+          main.innerHTML = renderHistoryTab(winSlotCards);
+        } else if (state.activeTab === 'ended') {
+          main.innerHTML = renderEndedTab(endedCamps);
+        }
+
+        bindDynamicEvents();
+      }
+
+      // 1. 抽選中タブ描画
+      function renderActiveTab(activeCamps) {
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? activeCamps.filter(c =>
+              c.manufacturer.toLowerCase().includes(q) ||
+              c.item.toLowerCase().includes(q) ||
+              c.platform.toLowerCase().includes(q)
+            )
+          : activeCamps;
+
+        let html = `
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input type="search" class="search-input" id="searchInput" placeholder="メーカー・商品名・応募場所で検索..." value="${escapeHtml(state.searchQuery)}" />
+            </div>
+          </div>
+        `;
+
+        if (filtered.length === 0) {
+          html += `
+            <div class="empty-state">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+                <path d="M12 8v13"></path>
+                <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+                <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+              </svg>
+              <h3>抽選中の懸賞がありません</h3>
+              <p>右上の「＋ 新規登録」ボタンから応募した懸賞を追加しましょう！</p>
+            </div>
+          `;
+          return html;
+        }
+
+        html += `<div class="card-list">`;
+        filtered.forEach((camp) => {
+          const totalWins = getTotalWinsCount(camp);
+          html += `
+            <article class="card">
+              <div class="card-top">
+                <div class="card-meta-row">
+                  <div class="badges">
+                    <span class="badge badge-maker">${escapeHtml(camp.manufacturer || 'メーカー未設定')}</span>
+                    ${camp.platform ? `<span class="badge badge-place">${escapeHtml(camp.platform)}</span>` : ''}
+                    ${renderDeadlineBadge(camp.endDate)}
+                    <span class="badge badge-slots">当選 ${totalWins}/${camp.slots}枠</span>
+                  </div>
+                  <div class="card-icon-actions">
+                    <button type="button" class="icon-btn" data-action="edit" data-id="${camp.id}" title="編集">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn" data-action="end" data-id="${camp.id}" title="終了へ移動">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="20" height="5" x="2" y="3" rx="1"></rect>
+                        <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path>
+                        <path d="M10 12h4"></path>
+                      </svg>
+                    </button>
+                    <button type="button" class="icon-btn danger" data-action="delete" data-id="${camp.id}" title="削除">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <h3 class="item-title">${escapeHtml(camp.item)}</h3>
+
+                <div class="item-subinfo">
+                  <span>単価: <strong>${formatYen(camp.unitPrice)}</strong></span>
+                  <span>期間: ${camp.startDate || '〜'} 〜 ${camp.endDate}</span>
+                </div>
+                ${camp.memo ? `<div class="item-memo">${escapeHtml(camp.memo)}</div>` : ''}
+              </div>
+
+              <!-- 家族4人「田」の字（2列×2行） -->
+              <div class="family-grid-area">
+                <div class="ta-grid">
+                  ${state.members.map((m) => {
+                    const p = camp.participants[m.id] || { excluded: false, wins: [] };
+                    const col = getMemberColor(m.color);
+                    const winCount = p.wins.length;
+                    const cellClass = p.excluded ? 'is-excluded' : (winCount > 0 ? 'is-won' : '');
+                    return `
+                      <div class="member-cell ${cellClass}">
+                        <div class="member-header">
+                          <div class="member-name-wrap">
+                            <span class="member-avatar" style="background:${col.hex};">${escapeHtml(m.name.slice(0, 1))}</span>
+                            <span class="member-name">${escapeHtml(m.name)}</span>
+                          </div>
+                          ${winCount > 0
+                            ? `<span class="member-status-tag tag-won">当選${winCount > 1 ? '×' + winCount : ''}</span>`
+                            : (p.excluded ? `<span class="member-status-tag tag-excluded">不参加</span>` : '')
+                          }
+                        </div>
+                        <div class="member-btn-row">
+                          <button type="button" class="action-btn btn-win ${winCount > 0 ? 'won-active' : ''}" data-action="win" data-id="${camp.id}" data-member="${m.id}">
+                            当選
+                          </button>
+                          <button type="button" class="action-btn btn-exclude ${p.excluded ? 'excluded-active' : ''}" data-action="exclude" data-id="${camp.id}" data-member="${m.id}">
+                            不参加
+                          </button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+        return html;
+      }
+
+      // 2. 当選タブ描画（1商品・1枠ごとにカード化、金額表示なし、田の字で当選者に「戻る」ボタンのみ）
+      function renderWonTab(winSlotCards) {
+        if (winSlotCards.length === 0) {
+          return `
+            <div class="empty-state">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <h3>まだ当選記録がありません</h3>
+              <p>「抽選中」タブで「当選」ボタンを押すとここに表示されます。</p>
+            </div>
+          `;
+        }
+
+        let html = `<div class="card-list">`;
+        winSlotCards.forEach(({ camp, winnerMember, winObj, slotLabel }) => {
+          html += `
+            <article class="card" style="border-color: #fde68a;">
+              <div class="card-top">
+                <div class="card-meta-row">
+                  <div class="badges">
+                    <span class="badge badge-maker">${escapeHtml(camp.manufacturer || 'メーカー未設定')}</span>
+                    ${camp.platform ? `<span class="badge badge-place">${escapeHtml(camp.platform)}</span>` : ''}
+                    <span class="badge badge-slots">当選日: ${escapeHtml(winObj.winDate)}</span>
+                  </div>
+                </div>
+                <h3 class="item-title">${escapeHtml(camp.item)} ${escapeHtml(slotLabel)}</h3>
+              </div>
+
+              <!-- 家族4人「田」の字レイアウト（当選枠のみ強調＆戻るボタン表示） -->
+              <div class="family-grid-area" style="background: #fffbeb;">
+                <div class="ta-grid">
+                  ${state.members.map((m) => {
+                    const isThisWinner = m.id === winnerMember.id;
+                    const col = getMemberColor(m.color);
+                    if (isThisWinner) {
+                      return `
+                        <div class="member-cell is-won">
+                          <div class="member-header">
+                            <div class="member-name-wrap">
+                              <span class="member-avatar" style="background:${col.hex};">${escapeHtml(m.name.slice(0, 1))}</span>
+                              <span class="member-name">${escapeHtml(m.name)}</span>
+                            </div>
+                            <span class="member-status-tag tag-won">🎉 当選</span>
+                          </div>
+                          <button type="button" class="action-btn btn-back-won" data-action="revert-win" data-id="${camp.id}" data-member="${m.id}" data-winid="${winObj.id}">
+                            戻る
+                          </button>
+                        </div>
+                      `;
+                    }
+                    return `
+                      <div class="member-cell" style="opacity: 0.45; background: #f8fafc;">
+                        <div class="member-header">
+                          <div class="member-name-wrap">
+                            <span class="member-avatar" style="background:#cbd5e1;">${escapeHtml(m.name.slice(0, 1))}</span>
+                            <span class="member-name" style="color:#64748b;">${escapeHtml(m.name)}</span>
+                          </div>
+                        </div>
+                        <div style="height: 29px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#94a3b8;">
+                          -
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+        return html;
+      }
+
+      // 3. 履歴・集計タブ描画
+      function renderHistoryTab(winSlotCards) {
+        // 期間フィルタリング
+        const filteredWins = winSlotCards.filter(({ winObj }) => {
+          const d = winObj.winDate || '';
+          if (state.historyPeriodMode === 'month') {
+            return d.startsWith(state.historyMonth);
+          } else if (state.historyPeriodMode === 'range') {
+            if (state.historyStart && d < state.historyStart) return false;
+            if (state.historyEnd && d > state.historyEnd) return false;
+            return true;
+          }
+          return true;
+        });
+
+        const grandTotal = filteredWins.reduce((sum, w) => sum + (Number(w.winObj.amount) || 0), 0);
+
+        let periodControlHtml = '';
+        if (state.historyPeriodMode === 'month') {
+          periodControlHtml = `
+            <div class="month-nav">
+              <button type="button" class="btn btn-ghost" id="prevMonthBtn">◀ 前月</button>
+              <input type="month" class="month-input" id="historyMonthInput" value="${state.historyMonth}" />
+              <button type="button" class="btn btn-ghost" id="nextMonthBtn">翌月 ▶</button>
+            </div>
+          `;
+        } else if (state.historyPeriodMode === 'range') {
+          periodControlHtml = `
+            <div class="range-row">
+              <input type="date" class="date-input" id="historyStartInput" value="${state.historyStart}" />
+              <span>〜</span>
+              <input type="date" class="date-input" id="historyEndInput" value="${state.historyEnd}" />
+            </div>
+          `;
+        } else {
+          periodControlHtml = `<div style="font-size:12px; color:#64748b; text-align:center;">すべての期間の当選実績を集計しています</div>`;
+        }
+
+        let html = `
+          <div class="filter-card">
+            <div class="period-segment">
+              <button type="button" class="seg-btn ${state.historyPeriodMode === 'month' ? 'active' : ''}" data-period="month">月別</button>
+              <button type="button" class="seg-btn ${state.historyPeriodMode === 'all' ? 'active' : ''}" data-period="all">全期間</button>
+              <button type="button" class="seg-btn ${state.historyPeriodMode === 'range' ? 'active' : ''}" data-period="range">期間指定</button>
+            </div>
+            ${periodControlHtml}
+          </div>
+
+          <div class="summary-banner">
+            <div>
+              <div class="summary-banner-label">家族4人の当選合計金額</div>
+              <div class="summary-banner-value">${formatYen(grandTotal)}</div>
+            </div>
+            <div class="summary-banner-count">
+              <div class="summary-banner-label">当選件数</div>
+              <div><strong>${filteredWins.length}</strong> 件</div>
+            </div>
+          </div>
+
+          <div class="member-stats-grid">
+            ${state.members.map((m) => {
+              const mWins = filteredWins.filter(w => w.winnerMember.id === m.id);
+              const mTotal = mWins.reduce((sum, w) => sum + (Number(w.winObj.amount) || 0), 0);
+              const col = getMemberColor(m.color);
+              return `
+                <div class="stat-card">
+                  <div class="stat-card-top">
+                    <div class="member-name-wrap">
+                      <span class="member-avatar" style="background:${col.hex};">${escapeHtml(m.name.slice(0, 1))}</span>
+                      <span class="member-name">${escapeHtml(m.name)}</span>
+                    </div>
+                    <span class="stat-count">${mWins.length}件</span>
+                  </div>
+                  <div class="stat-amount">${formatYen(mTotal)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        if (filteredWins.length === 0) {
+          html += `
+            <div class="empty-state">
+              <h3>該当期間の当選履歴はありません</h3>
+              <p>集計期間を変更すると過去の当選履歴を確認できます。</p>
+            </div>
+          `;
+        } else {
+          html += `<div class="history-list">`;
+          filteredWins.forEach(({ camp, winnerMember, winObj }) => {
+            const col = getMemberColor(winnerMember.color);
+            html += `
+              <div class="history-item">
+                <div class="history-item-left">
+                  <div class="history-item-meta">
+                    <span class="badge" style="background:${col.bg}; color:${col.text};">${escapeHtml(winnerMember.name)}</span>
+                    <span>${escapeHtml(winObj.winDate)}</span>
+                    <span>・${escapeHtml(camp.manufacturer)}</span>
+                  </div>
+                  <div class="history-item-title">${escapeHtml(camp.item)}</div>
+                </div>
+                <div class="history-item-price">${formatYen(winObj.amount)}</div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        return html;
+      }
+
+      // 4. 終了タブ描画
+      function renderEndedTab(endedCamps) {
+        if (endedCamps.length === 0) {
+          return `
+            <div class="empty-state">
+              <h3>終了した懸賞はありません</h3>
+              <p>締切日を過ぎた懸賞や、終了操作をした懸賞がここに整理されます。</p>
+            </div>
+          `;
+        }
+
+        let html = `<div class="card-list">`;
+        endedCamps.forEach((camp) => {
+          const totalWins = getTotalWinsCount(camp);
+          html += `
+            <article class="card" style="opacity: 0.88;">
+              <div class="card-top">
+                <div class="card-meta-row">
+                  <div class="badges">
+                    <span class="badge badge-maker">${escapeHtml(camp.manufacturer || 'メーカー未設定')}</span>
+                    <span class="badge badge-maker">終了 (${camp.endDate})</span>
+                    <span class="badge badge-slots">当選 ${totalWins}/${camp.slots}枠</span>
+                  </div>
+                  <div class="card-icon-actions">
+                    <button type="button" class="btn btn-ghost" style="padding: 5px 9px; font-size: 11px;" data-action="reopen" data-id="${camp.id}">
+                      抽選中へ戻す
+                    </button>
+                    <button type="button" class="icon-btn danger" data-action="delete" data-id="${camp.id}" title="削除">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <h3 class="item-title">${escapeHtml(camp.item)}</h3>
+                <div class="item-subinfo">
+                  <span>単価: ${formatYen(camp.unitPrice)}</span>
+                  ${camp.platform ? `<span>応募先: ${escapeHtml(camp.platform)}</span>` : ''}
+                </div>
+              </div>
+            </article>
+          `;
+        });
+        html += `</div>`;
+        return html;
+      }
+
+      // 動的イベントバインド
+      function bindDynamicEvents() {
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            render();
+            const el = document.getElementById('searchInput');
+            if (el) {
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          });
+        }
+
+        // カード内アクションボタン
+        document.querySelectorAll('[data-action]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const action = btn.dataset.action;
+            const id = btn.dataset.id;
+            const memberId = btn.dataset.member;
+            const winId = btn.dataset.winid;
+
+            if (action === 'win') handleWinMember(id, memberId);
+            else if (action === 'exclude') handleToggleExclude(id, memberId);
+            else if (action === 'revert-win') handleRevertWinSlot(id, memberId, winId);
+            else if (action === 'end' || action === 'reopen') handleToggleManualEnd(id);
+            else if (action === 'delete') handleDeleteCampaign(id);
+            else if (action === 'edit') openCampaignModal(id);
+          });
+        });
+
+        // 履歴期間モード切替
+        document.querySelectorAll('[data-period]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.historyPeriodMode = btn.dataset.period;
+            render();
+          });
+        });
+
+        const monthInput = document.getElementById('historyMonthInput');
+        if (monthInput) {
+          monthInput.addEventListener('change', (e) => {
+            if (e.target.value) {
+              state.historyMonth = e.target.value;
+              render();
+            }
+          });
+        }
+
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        if (prevMonthBtn) {
+          prevMonthBtn.addEventListener('click', () => {
+            const [y, m] = state.historyMonth.split('-').map(Number);
+            const d = new Date(y, m - 2, 1);
+            state.historyMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            render();
+          });
+        }
+
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+        if (nextMonthBtn) {
+          nextMonthBtn.addEventListener('click', () => {
+            const [y, m] = state.historyMonth.split('-').map(Number);
+            const d = new Date(y, m, 1);
+            state.historyMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            render();
+          });
+        }
+
+        const startInput = document.getElementById('historyStartInput');
+        if (startInput) {
+          startInput.addEventListener('change', (e) => {
+            state.historyStart = e.target.value;
+            render();
+          });
+        }
+
+        const endInput = document.getElementById('historyEndInput');
+        if (endInput) {
+          endInput.addEventListener('change', (e) => {
+            state.historyEnd = e.target.value;
+            render();
+          });
+        }
+      }
+
+      // タブ切替
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      // ==================== 新規登録・編集モーダル ====================
+      const campaignModal = document.getElementById('campaignModal');
+      function openCampaignModal(editId = null) {
+        const titleEl = document.getElementById('campaignModalTitle');
+        const idEl = document.getElementById('editCampaignId');
+        const makerEl = document.getElementById('inputMaker');
+        const itemEl = document.getElementById('inputItem');
+        const placeEl = document.getElementById('inputPlace');
+        const priceEl = document.getElementById('inputPrice');
+        const slotsEl = document.getElementById('inputSlots');
+        const startEl = document.getElementById('inputStart');
+        const endEl = document.getElementById('inputEnd');
+        const memoEl = document.getElementById('inputMemo');
+
+        if (editId) {
+          const camp = state.campaigns.find(c => c.id === editId);
+          if (!camp) return;
+          titleEl.textContent = '懸賞情報の編集';
+          idEl.value = camp.id;
+          makerEl.value = camp.manufacturer;
+          itemEl.value = camp.item;
+          placeEl.value = camp.platform;
+          priceEl.value = camp.unitPrice;
+          slotsEl.value = camp.slots;
+          startEl.value = camp.startDate;
+          endEl.value = camp.endDate;
+          memoEl.value = camp.memo;
+        } else {
+          titleEl.textContent = '新規懸賞の登録';
+          idEl.value = '';
+          makerEl.value = '';
+          itemEl.value = '';
+          placeEl.value = '';
+          priceEl.value = '';
+          slotsEl.value = '1';
+          startEl.value = getTodayStr();
+          endEl.value = addDays(getTodayStr(), 14);
+          memoEl.value = '';
+        }
+
+        campaignModal.classList.add('open');
+      }
+
+      function closeCampaignModal() {
+        campaignModal.classList.remove('open');
+      }
+
+      document.getElementById('openCreateBtn').addEventListener('click', () => openCampaignModal(null));
+      document.getElementById('closeCampaignModal').addEventListener('click', closeCampaignModal);
+      document.getElementById('cancelCampaignModal').addEventListener('click', closeCampaignModal);
+
+      document.getElementById('campaignForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editCampaignId').value;
+        const payload = {
+          manufacturer: document.getElementById('inputMaker').value.trim(),
+          item: document.getElementById('inputItem').value.trim(),
+          platform: document.getElementById('inputPlace').value.trim(),
+          unitPrice: Number(document.getElementById('inputPrice').value) || 0,
+          slots: Math.max(1, Number(document.getElementById('inputSlots').value) || 1),
+          startDate: document.getElementById('inputStart').value,
+          endDate: document.getElementById('inputEnd').value,
+          memo: document.getElementById('inputMemo').value.trim()
+        };
+
+        if (editId) {
+          const idx = state.campaigns.findIndex(c => c.id === editId);
+          if (idx !== -1) {
+            state.campaigns[idx] = { ...state.campaigns[idx], ...payload };
+            showToast('懸賞情報を更新しました');
+          }
+        } else {
+          const newCamp = normalizeCampaign({
+            id: 'camp_' + Date.now(),
+            ...payload,
+            participants: {}
+          });
+          state.campaigns.unshift(newCamp);
+          state.activeTab = 'active';
+          showToast('新しい懸賞を登録しました！');
+        }
+
+        saveData();
+        closeCampaignModal();
+        render();
+      });
+
+      // ==================== 家族設定＆バックアップモーダル ====================
+      const familyModal = document.getElementById('familyModal');
+      let draftMembers = [];
+
+      function openFamilyModal() {
+        draftMembers = JSON.parse(JSON.stringify(state.members));
+        renderFamilyEditList();
+        document.getElementById('pasteBackupArea').value = '';
+        familyModal.classList.add('open');
+      }
+
+      function closeFamilyModal() {
+        familyModal.classList.remove('open');
+      }
+
+      function renderFamilyEditList() {
+        const container = document.getElementById('familyEditList');
+        container.innerHTML = draftMembers.map((m, idx) => `
+          <div class="family-edit-row">
+            <input type="text" class="form-control" style="flex:1;" data-member-idx="${idx}" value="${escapeHtml(m.name)}" placeholder="名前" />
+            <div class="color-dots">
+              ${COLOR_PALETTE.map(cp => `
+                <button type="button" class="color-dot ${m.color === cp.id ? 'selected' : ''}" style="background:${cp.hex};" data-color-idx="${idx}" data-color-id="${cp.id}"></button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        container.querySelectorAll('[data-member-idx]').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            const idx = Number(e.target.dataset.memberIdx);
+            draftMembers[idx].name = e.target.value;
+          });
+        });
+
+        container.querySelectorAll('[data-color-idx]').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const idx = Number(dot.dataset.colorIdx);
+            draftMembers[idx].color = dot.dataset.colorId;
+            renderFamilyEditList();
+          });
+        });
+      }
+
+      document.getElementById('openFamilyBtn').addEventListener('click', openFamilyModal);
+      document.getElementById('closeFamilyModal').addEventListener('click', closeFamilyModal);
+
+      document.getElementById('saveFamilyBtn').addEventListener('click', () => {
+        state.members = draftMembers.map((m, i) => ({
+          ...m,
+          name: m.name.trim() || DEFAULT_MEMBERS[i].name
+        }));
+        saveData();
+        render();
+        showToast('家族設定を保存しました');
+      });
+
+      // バックアップJSON文字列生成
+      function createBackupJsonString() {
+        const payload = {
+          app: 'kensho_family_note',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          members: state.members,
+          campaigns: state.campaigns
+        };
+        return JSON.stringify(payload, null, 2);
+      }
+
+      // 1. 保存先を選んでファイル保存（File System Access API + フォールバックダウンロード）
+      document.getElementById('btnSaveFilePicker').addEventListener('click', async () => {
+        const jsonStr = createBackupJsonString();
+        const fileName = `kensho_backup_${getTodayStr().replace(/-/g, '')}.json`;
+
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: fileName,
+              types: [{
+                description: 'JSONバックアップファイル',
+                accept: { 'application/json': ['.json'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            showToast('指定した保存先にバックアップを保存しました！');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return; // ユーザーキャンセル
           }
         }
-        setIsFormModalOpen(false);
-        setEditingCampaign(null);
-      };
 
-      // 懸賞の削除
-      const handleDeleteCampaign = (id) => {
-        setCampaigns((prev) => prev.filter((c) => c.id !== id));
-        setDeleteConfirmId(null);
-        showToast('懸賞データを削除しました', 'info');
-      };
-
-      // 残り日数バッジ計算
-      const getRemainingDaysBadge = (endDate) => {
-        if (!endDate) return null;
-        const start = new Date(todayDate);
-        const end = new Date(endDate);
-        const diffDays = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-        if (diffDays < 0) {
-          return <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-200 text-slate-600">期間終了</span>;
-        }
-        if (diffDays === 0) {
-          return <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-red-100 text-red-700 animate-pulse">本日締切！</span>;
-        }
-        if (diffDays <= 3) {
-          return <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">あと{diffDays}日</span>;
-        }
-        return <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-indigo-50 text-indigo-700">あと{diffDays}日</span>;
-      };
-
-      const displayedActiveCampaigns = useMemo(() => {
-        if (!campaignSearch.trim()) return categorizedCampaigns.active;
-        const kw = campaignSearch.trim().toLowerCase();
-        return categorizedCampaigns.active.filter(
-          (c) =>
-            c.manufacturer.toLowerCase().includes(kw) ||
-            c.item.toLowerCase().includes(kw) ||
-            c.platform.toLowerCase().includes(kw)
-        );
-      }, [categorizedCampaigns.active, campaignSearch]);
-
-      const displayedEndedCampaigns = useMemo(() => {
-        if (!campaignSearch.trim()) return categorizedCampaigns.ended;
-        const kw = campaignSearch.trim().toLowerCase();
-        return categorizedCampaigns.ended.filter(
-          (c) =>
-            c.manufacturer.toLowerCase().includes(kw) ||
-            c.item.toLowerCase().includes(kw) ||
-            c.platform.toLowerCase().includes(kw)
-        );
-      }, [categorizedCampaigns.ended, campaignSearch]);
-
-      // JSONバックアップ出力
-      const handleExportJSON = () => {
-        const data = { members, campaigns, exportedAt: new Date().toISOString() };
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        // フォールバック：通常のダウンロード保存
+        const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `kensho_backup_${todayDate}.json`;
+        a.download = fileName;
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        showToast('バックアップファイルをダウンロードしました', 'success');
-      };
-
-      // JSONインポート
-      const handleImportJSON = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const parsed = JSON.parse(event.target.result);
-            if (parsed.members && Array.isArray(parsed.members) && parsed.campaigns && Array.isArray(parsed.campaigns)) {
-              setMembers(parsed.members);
-              setCampaigns(parsed.campaigns);
-              showToast('バックアップデータを復元しました！', 'success');
-              setIsFamilyModalOpen(false);
-            } else {
-              showToast('ファイル形式が正しくありません', 'warning');
-            }
-          } catch {
-            showToast('ファイルの読み込みに失敗しました', 'warning');
-          }
-        };
-        reader.readAsText(file);
-      };
-
-      return (
-        <div className="min-h-screen bg-slate-50 text-slate-800 pb-24 sm:pb-12">
-          {/* ヘッダー */}
-          <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
-            <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-white shadow-md">
-                  <Icon name="gift" className="w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 leading-tight">
-                    家族の懸賞・当選ノート
-                  </h1>
-                  <p className="text-xs text-slate-500 hidden sm:block">
-                    4人分の応募状況と当選金額をスマート管理
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsFamilyModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
-                >
-                  <Icon name="users" className="w-4 h-4 text-slate-600" />
-                  <span>家族設定</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setEditingCampaign(null);
-                    setIsFormModalOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl shadow-md hover:shadow-lg transition cursor-pointer"
-                >
-                  <Icon name="plus" className="w-4 h-4" strokeWidth={2.5} />
-                  <span>懸賞を登録</span>
-                </button>
-              </div>
-            </div>
-
-            {/* 家族メンバークイックバー */}
-            <div className="bg-slate-50/80 border-t border-slate-100 px-4 py-1.5">
-              <div className="max-w-5xl mx-auto flex items-center justify-between text-xs">
-                <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
-                  <span className="text-slate-400 font-medium shrink-0 mr-1">管理メンバー:</span>
-                  {members.map((m) => (
-                    <span
-                      key={m.id}
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold border ${m.bg} ${m.text} ${m.border} shrink-0`}
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${m.bar}`} />
-                      {m.name}
-                    </span>
-                  ))}
-                </div>
-                <div className="hidden md:flex items-center gap-2 text-slate-500 shrink-0">
-                  <span>基準日:</span>
-                  <input
-                    type="date"
-                    value={todayDate}
-                    onChange={(e) => setTodayDate(e.target.value || getTodayStr())}
-                    className="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs text-slate-700"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* メインナビゲーションタブ */}
-            <div className="max-w-5xl mx-auto px-4 pt-2">
-              <nav className="grid grid-cols-4 gap-1 sm:gap-2">
-                <button
-                  onClick={() => setActiveTab('active')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 transition cursor-pointer ${
-                    activeTab === 'active'
-                      ? 'border-orange-500 text-orange-600 bg-orange-50/60'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                  }`}
-                >
-                  <Icon name="clock" className="w-4 h-4" />
-                  <span>抽選中</span>
-                  <span
-                    className={`px-1.5 py-0.5 text-[11px] rounded-full ${
-                      activeTab === 'active' ? 'bg-orange-500 text-white' : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {categorizedCampaigns.active.length}
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('won_list')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 transition cursor-pointer ${
-                    activeTab === 'won_list'
-                      ? 'border-amber-500 text-amber-700 bg-amber-50/70'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                  }`}
-                >
-                  <Icon name="trophy" className="w-4 h-4 text-amber-500" />
-                  <span>当選</span>
-                  <span
-                    className={`px-1.5 py-0.5 text-[11px] rounded-full ${
-                      activeTab === 'won_list' ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {allWinRecords.length}
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('won')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 transition cursor-pointer ${
-                    activeTab === 'won'
-                      ? 'border-emerald-500 text-emerald-700 bg-emerald-50/70'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                  }`}
-                >
-                  <Icon name="coins" className="w-4 h-4 text-emerald-600" />
-                  <span>履歴</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveTab('ended')}
-                  className={`flex items-center justify-center gap-1 sm:gap-1.5 py-2.5 px-1.5 rounded-t-xl font-bold text-xs sm:text-sm border-b-2 transition cursor-pointer ${
-                    activeTab === 'ended'
-                      ? 'border-slate-700 text-slate-800 bg-slate-200/60'
-                      : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                  }`}
-                >
-                  <Icon name="archive" className="w-4 h-4" />
-                  <span>終了</span>
-                  <span
-                    className={`px-1.5 py-0.5 text-[11px] rounded-full ${
-                      activeTab === 'ended' ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-700'
-                    }`}
-                  >
-                    {categorizedCampaigns.ended.length}
-                  </span>
-                </button>
-              </nav>
-            </div>
-          </header>
-
-          {/* メインコンテンツエリア */}
-          <main className="max-w-5xl mx-auto px-4 pt-6">
-            {/* ==================== 1. 抽選中ページ ==================== */}
-            {activeTab === 'active' && (
-              <div className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <Icon name="sparkles" className="w-5 h-5 text-orange-500" />
-                      現在抽選中の懸賞一覧
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      「当選！」を押すと当選者だけが当選ページへ移動します。全員が当選・不参加になるか期間が過ぎると自動で「終了」へ移動します。
-                    </p>
-                  </div>
-                  <div className="relative w-full sm:w-64 shrink-0">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                      <Icon name="search" className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="メーカー・品目・場所で検索..."
-                      value={campaignSearch}
-                      onChange={(e) => setCampaignSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-400"
-                    />
-                  </div>
-                </div>
-
-                {displayedActiveCampaigns.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center">
-                    <div className="w-16 h-16 bg-orange-50 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Icon name="gift" className="w-8 h-8" />
-                    </div>
-                    <h3 className="text-base font-bold text-slate-800">現在抽選中の懸賞はありません</h3>
-                    <p className="text-sm text-slate-500 mt-1 mb-5">
-                      右上の「＋ 懸賞を登録」ボタンから新しい応募を記録しましょう！
-                    </p>
-                    <button
-                      onClick={() => {
-                        setEditingCampaign(null);
-                        setIsFormModalOpen(true);
-                      }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow transition cursor-pointer"
-                    >
-                      <Icon name="plus" className="w-4 h-4" />
-                      最初の懸賞を登録する
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {displayedActiveCampaigns.map((camp) => {
-                      const wonMembers = members.filter((m) => camp.participants?.[m.id]?.status === 'won');
-                      return (
-                        <div
-                          key={camp.id}
-                          className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between"
-                        >
-                          <div className="p-4 sm:p-5">
-                            <div className="flex items-start justify-between gap-2 mb-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">
-                                  <Icon name="building-2" className="w-3.5 h-3.5 text-slate-500" />
-                                  {camp.manufacturer || 'メーカー未設定'}
-                                </span>
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100">
-                                  <Icon name="map-pin" className="w-3 h-3" />
-                                  {camp.platform || 'WEB'}
-                                </span>
-                                {getRemainingDaysBadge(camp.endDate)}
-                              </div>
-
-                              <div className="flex items-center gap-1 shrink-0">
-                                <button
-                                  onClick={() => {
-                                    setEditingCampaign(camp);
-                                    setIsFormModalOpen(true);
-                                  }}
-                                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-                                  title="懸賞内容を編集"
-                                >
-                                  <Icon name="edit-3" className="w-4 h-4" />
-                                </button>
-                                <button
-                                  onClick={() => setDeleteConfirmId(camp.id)}
-                                  className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                                  title="懸賞を削除"
-                                >
-                                  <Icon name="trash-2" className="w-4 h-4" />
-                                </button>
-                              </div>
-                            </div>
-
-                            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug mb-2">
-                              {camp.item}
-                            </h3>
-
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mb-2">
-                              <span className="inline-flex items-center gap-1">
-                                <Icon name="calendar" className="w-3.5 h-3.5 text-slate-400" />
-                                {camp.startDate ? `${camp.startDate} 〜 ` : '〜 '}
-                                <strong className="text-slate-800">{camp.endDate}</strong>
-                              </span>
-                              <span className="inline-flex items-center gap-1 font-bold text-amber-700">
-                                <Icon name="tag" className="w-3.5 h-3.5 text-amber-500" />
-                                単価: {formatYen(camp.unitPrice)}
-                              </span>
-                            </div>
-
-                            {camp.memo && (
-                              <p className="text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                                {camp.memo}
-                              </p>
-                            )}
-
-                            {wonMembers.length > 0 && (
-                              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
-                                <span className="text-amber-600 font-bold flex items-center gap-1">
-                                  <Icon name="trophy" className="w-3.5 h-3.5" /> 当選済:
-                                </span>
-                                {wonMembers.map((wm) => (
-                                  <span
-                                    key={wm.id}
-                                    className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px]"
-                                  >
-                                    {wm.name}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* カード下部：抽選待ちの家族一覧（田の字・2列グリッド） */}
-                          <div className="bg-slate-50/90 border-t border-slate-200/80 p-3 sm:p-4">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-bold text-slate-600 flex items-center gap-1">
-                                <Icon name="users" className="w-3.5 h-3.5 text-slate-400" />
-                                抽選待ちの家族（{camp.pendingMemberIds.length}名）
-                              </span>
-                              <span className="text-[11px] text-slate-400">結果を選択してください</span>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-2">
-                              {camp.pendingMemberIds.map((memberId) => {
-                                const member = members.find((m) => m.id === memberId);
-                                if (!member) return null;
-                                return (
-                                  <div
-                                    key={member.id}
-                                    className="flex flex-col justify-between gap-2 bg-white p-2.5 rounded-xl border border-slate-200/90 shadow-xs"
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <span
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${member.bg} ${member.text} border ${member.border}`}
-                                      >
-                                        {member.name.slice(0, 1)}
-                                      </span>
-                                      <span className="font-bold text-xs sm:text-sm text-slate-800 truncate">
-                                        {member.name}
-                                      </span>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-1.5">
-                                      <button
-                                        onClick={() =>
-                                          handleConfirmWin(
-                                            camp.id,
-                                            member.id,
-                                            todayDate,
-                                            camp.unitPrice || 0
-                                          )
-                                        }
-                                        className="flex items-center justify-center gap-0.5 py-1.5 px-1 text-[11px] font-extrabold text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 rounded-lg shadow-xs active:scale-95 transition cursor-pointer whitespace-nowrap"
-                                      >
-                                        <Icon name="trophy" className="w-3 h-3" />
-                                        <span>当選！</span>
-                                      </button>
-
-                                      <button
-                                        onClick={() => handleMarkNotParticipating(camp.id, member.id)}
-                                        className="flex items-center justify-center gap-0.5 py-1.5 px-1 text-[11px] font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg active:scale-95 transition cursor-pointer whitespace-nowrap"
-                                      >
-                                        <Icon name="x-circle" className="w-3 h-3 text-slate-400" />
-                                        <span>不参加</span>
-                                      </button>
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ==================== 2. 当選ページ（商品1枠・当選者を田の字表示） ==================== */}
-            {activeTab === 'won_list' && (
-              <div className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                  <div>
-                    <h2 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                      <Icon name="trophy" className="w-5 h-5 text-amber-500" />
-                      当選リスト一覧（全 {allWinRecords.length}件）
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      誤って当選にした場合は「戻る」を押すと当選が取り消され、抽選中ページに戻ります。
-                    </p>
-                  </div>
-                  <div className="relative w-full sm:w-64 shrink-0">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                      <Icon name="search" className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="当選者・メーカー・品目で検索..."
-                      value={filterKeyword}
-                      onChange={(e) => setFilterKeyword(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
-                    />
-                  </div>
-                </div>
-
-                {(() => {
-                  const kw = filterKeyword.trim().toLowerCase();
-                  const wonCampaignCards = campaigns
-                    .map((camp) => {
-                      const wonMembers = members
-                        .map((m) => {
-                          const p = camp.participants?.[m.id];
-                          if (p && p.status === 'won') {
-                            return {
-                              member: m,
-                              winDate: p.winDate || todayDate,
-                            };
-                          }
-                          return null;
-                        })
-                        .filter(Boolean);
-
-                      if (wonMembers.length === 0) return null;
-
-                      if (kw) {
-                        const hitCamp =
-                          camp.manufacturer.toLowerCase().includes(kw) ||
-                          camp.item.toLowerCase().includes(kw) ||
-                          camp.platform.toLowerCase().includes(kw);
-                        const hitMember = wonMembers.some((wm) => wm.member.name.toLowerCase().includes(kw));
-                        if (!hitCamp && !hitMember) return null;
-                      }
-
-                      return {
-                        ...camp,
-                        wonMembers,
-                      };
-                    })
-                    .filter(Boolean);
-
-                  if (wonCampaignCards.length === 0) {
-                    return (
-                      <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                        <Icon name="trophy" className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                        <p className="text-sm font-bold text-slate-700">該当する当選データがありません</p>
-                        <p className="text-xs mt-1">「抽選中」ページで「当選！」ボタンを押すとここに表示されます。</p>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {wonCampaignCards.map((camp) => (
-                        <div
-                          key={camp.id}
-                          className="bg-white rounded-2xl border border-amber-200/90 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col justify-between"
-                        >
-                          <div className="p-4 sm:p-5">
-                            <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-100 text-slate-700">
-                                <Icon name="building-2" className="w-3.5 h-3.5 text-slate-500" />
-                                {camp.manufacturer || 'メーカー未設定'}
-                              </span>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100">
-                                <Icon name="map-pin" className="w-3 h-3" />
-                                {camp.platform || 'WEB'}
-                              </span>
-                            </div>
-
-                            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
-                              {camp.item}
-                            </h3>
-                          </div>
-
-                          <div className="bg-amber-50/60 border-t border-amber-100 p-3 sm:p-4">
-                            <div className="grid grid-cols-2 gap-2">
-                              {camp.wonMembers.map(({ member, winDate }) => (
-                                <div
-                                  key={member.id}
-                                  className="flex flex-col justify-between gap-2 bg-white p-2.5 rounded-xl border border-amber-200/80 shadow-xs"
-                                >
-                                  <div className="flex items-center justify-between gap-1">
-                                    <div className="flex items-center gap-1.5 min-w-0">
-                                      <span
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${member.bg} ${member.text} border ${member.border}`}
-                                      >
-                                        {member.name.slice(0, 1)}
-                                      </span>
-                                      <span className="font-extrabold text-xs sm:text-sm text-slate-800 truncate">
-                                        {member.name}
-                                      </span>
-                                    </div>
-                                    <span className="text-[10px] text-slate-400 shrink-0">{winDate.slice(5)}</span>
-                                  </div>
-
-                                  <button
-                                    onClick={() => handleCancelWin(camp.id, member.id)}
-                                    className="w-full flex items-center justify-center gap-1 py-1.5 px-2 text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg active:scale-95 transition cursor-pointer whitespace-nowrap"
-                                    title="当選を取り消して抽選中ページへ戻す"
-                                  >
-                                    <Icon name="rotate-ccw" className="w-3 h-3" />
-                                    <span>戻る</span>
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
-              </div>
-            )}
-
-            {/* ==================== 3. 履歴＆集計ページ ==================== */}
-            {activeTab === 'won' && (
-              <div className="space-y-6">
-                <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                      <Icon name="filter" className="w-5 h-5 text-amber-500" />
-                      当選履歴の抽出・集計条件
-                    </h2>
-                    {(filterMemberId !== 'all' || filterPeriodMode !== 'all' || filterKeyword !== '') && (
-                      <button
-                        onClick={() => {
-                          setFilterMemberId('all');
-                          setFilterPeriodMode('all');
-                          setFilterKeyword('');
-                        }}
-                        className="text-xs font-semibold text-orange-600 hover:text-orange-700 underline cursor-pointer"
-                      >
-                        条件をリセット
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-slate-600 block">集計期間</label>
-                      <div className="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
-                        {[
-                          { id: 'all', label: '全期間' },
-                          { id: 'month', label: '月別' },
-                          { id: 'range', label: '期間指定' },
-                        ].map((mode) => (
-                          <button
-                            key={mode.id}
-                            onClick={() => setFilterPeriodMode(mode.id)}
-                            className={`py-1.5 text-xs font-bold rounded-lg transition cursor-pointer ${
-                              filterPeriodMode === mode.id
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
-                            }`}
-                          >
-                            {mode.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-slate-600 block">
-                        {filterPeriodMode === 'month'
-                          ? '対象年月を選択'
-                          : filterPeriodMode === 'range'
-                          ? '開始日 〜 終了日'
-                          : '対象期間'}
-                      </label>
-                      {filterPeriodMode === 'all' && (
-                        <div className="py-2 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-500">
-                          すべての当選履歴を集計中
-                        </div>
-                      )}
-                      {filterPeriodMode === 'month' && (
-                        <input
-                          type="month"
-                          value={filterMonth}
-                          onChange={(e) => setFilterMonth(e.target.value)}
-                          className="w-full py-1.5 px-3 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400"
-                        />
-                      )}
-                      {filterPeriodMode === 'range' && (
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="date"
-                            value={filterStartDate}
-                            onChange={(e) => setFilterStartDate(e.target.value)}
-                            className="w-full py-1.5 px-2 bg-white border border-slate-300 rounded-xl text-xs font-medium"
-                          />
-                          <span className="text-slate-400 text-xs">〜</span>
-                          <input
-                            type="date"
-                            value={filterEndDate}
-                            onChange={(e) => setFilterEndDate(e.target.value)}
-                            className="w-full py-1.5 px-2 bg-white border border-slate-300 rounded-xl text-xs font-medium"
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-slate-600 block">キーワード抽出</label>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                          <Icon name="search" className="w-4 h-4" />
-                        </span>
-                        <input
-                          type="text"
-                          placeholder="メーカー・品目・場所..."
-                          value={filterKeyword}
-                          onChange={(e) => setFilterKeyword(e.target.value)}
-                          className="w-full pl-9 pr-3 py-1.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-1">
-                    <label className="text-xs font-bold text-slate-600 block mb-1.5">当選者で絞り込み</label>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => setFilterMemberId('all')}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                          filterMemberId === 'all'
-                            ? 'bg-slate-800 text-white border-slate-800 shadow-xs'
-                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                        }`}
-                      >
-                        家族全員
-                      </button>
-                      {members.map((m) => (
-                        <button
-                          key={m.id}
-                          onClick={() => setFilterMemberId(m.id)}
-                          className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                            filterMemberId === m.id
-                              ? `${m.bg} ${m.text} ${m.border} ring-2 ring-offset-1 ring-slate-300`
-                              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                          }`}
-                        >
-                          <span className={`w-2 h-2 rounded-full ${m.bar}`} />
-                          {m.name}のみ
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                  <div className="lg:col-span-5 bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500 text-white rounded-2xl p-5 shadow-md flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">
-                          {filterPeriodMode === 'all'
-                            ? '全期間・家族全員の合計'
-                            : filterPeriodMode === 'month'
-                            ? `${filterMonth}・家族全員の合計`
-                            : '指定期間・家族全員の合計'}
-                        </span>
-                        <Icon name="trophy" className="w-6 h-6 text-amber-200" />
-                      </div>
-                      <div className="mt-4">
-                        <p className="text-xs text-amber-100 font-medium">当選金額トータル</p>
-                        <p className="text-3xl sm:text-4xl font-black tracking-tight mt-0.5">
-                          {formatYen(analyticsData.familyGrandTotalAmount)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 pt-3 border-t border-white/20 flex items-center justify-between text-sm">
-                      <span className="text-amber-100">家族全員の当選回数</span>
-                      <span className="font-extrabold text-lg">{analyticsData.familyGrandTotalCount} 件</span>
-                    </div>
-                  </div>
-
-                  <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                    <h3 className="text-sm font-extrabold text-slate-800 mb-3 flex items-center justify-between">
-                      <span>家族1人ごとの当選合計（選択期間内）</span>
-                      <span className="text-xs font-normal text-slate-400">タップで個人抽出</span>
-                    </h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {analyticsData.perMemberTotals.map(({ member, count, amount }) => {
-                        const ratio =
-                          analyticsData.familyGrandTotalAmount > 0
-                            ? Math.round((amount / analyticsData.familyGrandTotalAmount) * 100)
-                            : 0;
-                        const isSelected = filterMemberId === member.id;
-                        return (
-                          <button
-                            key={member.id}
-                            onClick={() => setFilterMemberId(isSelected ? 'all' : member.id)}
-                            className={`text-left p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
-                              isSelected
-                                ? `${member.bg} ${member.border} ring-2 ring-amber-400`
-                                : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100/80'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-1.5">
-                              <span className={`text-xs font-extrabold ${member.text}`}>{member.name}</span>
-                              <span className="text-[11px] font-bold text-slate-500">{count}件</span>
-                            </div>
-                            <div>
-                              <div className="text-base sm:text-lg font-black text-slate-900">
-                                {formatYen(amount)}
-                              </div>
-                              <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-2">
-                                <div
-                                  className={`h-full ${member.bar} rounded-full transition-all duration-500`}
-                                  style={{ width: `${ratio}%` }}
-                                />
-                              </div>
-                              <div className="text-[10px] text-slate-400 text-right mt-0.5">{ratio}%</div>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {analyticsData.monthlySummary.length > 0 && (
-                  <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                        <Icon name="calendar" className="w-4 h-4 text-orange-500" />
-                        月別当選合計一覧
-                        {filterMemberId !== 'all' && (
-                          <span className="text-xs font-bold text-orange-600">
-                            （{members.find((m) => m.id === filterMemberId)?.name}）
-                          </span>
-                        )}
-                      </h3>
-                      <span className="text-xs text-slate-400">月をクリックでその月を抽出</span>
-                    </div>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs sm:text-sm">
-                        <thead>
-                          <tr className="border-b border-slate-200 text-slate-500 bg-slate-50">
-                            <th className="py-2 px-3 font-bold rounded-tl-lg">年月</th>
-                            <th className="py-2 px-3 font-bold text-right">当選件数</th>
-                            <th className="py-2 px-3 font-bold text-right">合計金額</th>
-                            {members.map((m) => (
-                              <th key={m.id} className="py-2 px-3 font-bold text-right hidden sm:table-cell">
-                                {m.name}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {analyticsData.monthlySummary.map((row) => (
-                            <tr
-                              key={row.month}
-                              onClick={() => {
-                                setFilterPeriodMode('month');
-                                setFilterMonth(row.month);
-                              }}
-                              className={`hover:bg-amber-50/70 transition cursor-pointer ${
-                                filterPeriodMode === 'month' && filterMonth === row.month ? 'bg-amber-50 font-bold' : ''
-                              }`}
-                            >
-                              <td className="py-2.5 px-3 font-bold text-slate-800 flex items-center gap-1">
-                                <span>{row.month.replace('-', '年')}月</span>
-                                <Icon name="chevron-right" className="w-3.5 h-3.5 text-slate-400" />
-                              </td>
-                              <td className="py-2.5 px-3 text-right font-semibold text-slate-700">{row.count} 件</td>
-                              <td className="py-2.5 px-3 text-right font-extrabold text-amber-700">
-                                {formatYen(row.amount)}
-                              </td>
-                              {members.map((m) => (
-                                <td key={m.id} className="py-2.5 px-3 text-right text-slate-600 hidden sm:table-cell">
-                                  {row.byMember[m.id] ? formatYen(row.byMember[m.id]) : '-'}
-                                </td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ==================== 4. 終了ページ ==================== */}
-            {activeTab === 'ended' && (
-              <div className="space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                      <Icon name="archive" className="w-5 h-5 text-slate-600" />
-                      終了した懸賞一覧
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      応募期間が過ぎた懸賞、または家族全員が「当選」「不参加」になった懸賞が自動的にここへ移動します。
-                    </p>
-                  </div>
-                  <div className="relative w-full sm:w-64 shrink-0">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                      <Icon name="search" className="w-4 h-4" />
-                    </span>
-                    <input
-                      type="text"
-                      placeholder="終了を調べる..."
-                      value={campaignSearch}
-                      onChange={(e) => setCampaignSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400"
-                    />
-                  </div>
-                </div>
-
-                {displayedEndedCampaigns.length === 0 ? (
-                  <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <Icon name="archive" className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-                    <p className="text-sm font-bold text-slate-700">終了した懸賞はまだありません</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {displayedEndedCampaigns.map((camp) => (
-                      <div
-                        key={camp.id}
-                        className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between opacity-95"
-                      >
-                        <div>
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${
-                                  camp.endReason === 'completed'
-                                    ? 'bg-emerald-100 text-emerald-800'
-                                    : 'bg-slate-200 text-slate-700'
-                                }`}
-                              >
-                                {camp.endReason === 'completed' ? '全員結果確定' : '応募期間終了'}
-                              </span>
-                              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                                {camp.manufacturer}
-                              </span>
-                              <span className="text-xs text-slate-500">{camp.platform}</span>
-                            </div>
-
-                            <div className="flex items-center gap-1">
-                              <button
-                                onClick={() => {
-                                  setEditingCampaign(camp);
-                                  setIsFormModalOpen(true);
-                                }}
-                                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
-                                title="期間延長・編集"
-                              >
-                                <Icon name="edit-3" className="w-4 h-4" />
-                              </button>
-                              <button
-                                onClick={() => setDeleteConfirmId(camp.id)}
-                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
-                                title="削除"
-                              >
-                                <Icon name="trash-2" className="w-4 h-4" />
-                              </button>
-                            </div>
-                          </div>
-
-                          <h3 className="text-base font-extrabold text-slate-800 mb-1.5">{camp.item}</h3>
-
-                          <div className="text-xs text-slate-500 flex flex-wrap gap-3 mb-3">
-                            <span>
-                              期間: {camp.startDate || '-'} 〜 {camp.endDate}
-                            </span>
-                            <span>単価: {formatYen(camp.unitPrice)}</span>
-                          </div>
-                        </div>
-
-                        <div className="pt-3 border-t border-slate-100">
-                          <span className="text-[11px] font-bold text-slate-400 block mb-2">家族4人の結果</span>
-                          <div className="grid grid-cols-2 gap-1.5">
-                            {members.map((m) => {
-                              const p = camp.participants?.[m.id];
-                              const status = p?.status || 'not_participating';
-                              return (
-                                <div
-                                  key={m.id}
-                                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs"
-                                >
-                                  <span className="font-bold text-slate-700">{m.name}</span>
-                                  {status === 'won' && (
-                                    <span className="inline-flex items-center gap-0.5 font-extrabold text-amber-600">
-                                      <Icon name="trophy" className="w-3 h-3" /> 当選
-                                    </span>
-                                  )}
-                                  {status === 'not_participating' && (
-                                    <span className="text-slate-400">不参加</span>
-                                  )}
-                                  {status === 'pending' && (
-                                    <span className="text-slate-500 font-medium">落選/期間満了</span>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </main>
-
-          {/* ==================== モーダル1：懸賞の新規登録・編集 ==================== */}
-          {isFormModalOpen && (
-            <CampaignFormModal
-              members={members}
-              initialData={editingCampaign}
-              todayDate={todayDate}
-              onClose={() => {
-                setIsFormModalOpen(false);
-                setEditingCampaign(null);
-              }}
-              onSave={handleSaveCampaign}
-            />
-          )}
-
-          {/* ==================== モーダル2：家族4人設定＆データ管理 ==================== */}
-          {isFamilyModalOpen && (
-            <FamilySettingsModal
-              members={members}
-              onSaveMembers={(newMembers) => {
-                setMembers(newMembers);
-                setIsFamilyModalOpen(false);
-                showToast('家族メンバー設定を保存しました', 'success');
-              }}
-              onClose={() => setIsFamilyModalOpen(false)}
-              onExport={handleExportJSON}
-              onImport={handleImportJSON}
-              onResetSample={() => {
-                setCampaigns(createInitialSampleData());
-                setMembers(DEFAULT_MEMBERS);
-                setIsFamilyModalOpen(false);
-                showToast('サンプルデータにリセットしました', 'info');
-              }}
-            />
-          )}
-
-          {/* ==================== モーダル3：削除確認 ==================== */}
-          {deleteConfirmId && (
-            <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-              <div className="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
-                <div className="flex items-center gap-2.5 text-rose-600 mb-2">
-                  <Icon name="alert-circle" className="w-5 h-5" />
-                  <h3 className="font-extrabold text-base">懸賞データの削除</h3>
-                </div>
-                <p className="text-xs text-slate-600 mb-5 leading-relaxed">
-                  この懸賞データを完全に削除しますか？紐づいている当選履歴も削除されます。
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setDeleteConfirmId(null)}
-                    className="flex-1 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
-                  >
-                    キャンセル
-                  </button>
-                  <button
-                    onClick={() => handleDeleteCampaign(deleteConfirmId)}
-                    className="flex-1 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl cursor-pointer"
-                  >
-                    削除する
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ==================== トースト通知 ==================== */}
-          {toast && (
-            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 border border-slate-700">
-              <span className="text-xs sm:text-sm font-medium leading-snug">{toast.message}</span>
-              <div className="flex items-center gap-2 shrink-0">
-                {toast.undoAction && (
-                  <button
-                    onClick={() => {
-                      toast.undoAction();
-                      setToast(null);
-                    }}
-                    className="px-2.5 py-1 text-xs font-extrabold bg-amber-500 text-slate-950 rounded-lg hover:bg-amber-400 transition cursor-pointer"
-                  >
-                    元に戻す
-                  </button>
-                )}
-                <button onClick={() => setToast(null)} className="text-slate-400 hover:text-white cursor-pointer">
-                  <Icon name="x" className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    // ==================== サブコンポーネント：懸賞登録・編集フォームモーダル ====================
-    function CampaignFormModal({ members, initialData, todayDate, onClose, onSave }) {
-      const [manufacturer, setManufacturer] = useState(initialData?.manufacturer || '');
-      const [item, setItem] = useState(initialData?.item || '');
-      const [platform, setPlatform] = useState(initialData?.platform || 'WEB応募');
-      const [startDate, setStartDate] = useState(initialData?.startDate || todayDate);
-      const [endDate, setEndDate] = useState(initialData?.endDate || addDaysStr(14));
-      const [unitPrice, setUnitPrice] = useState(initialData?.unitPrice ?? '');
-      const [memo, setMemo] = useState(initialData?.memo || '');
-      const [errorMsg, setErrorMsg] = useState('');
-
-      const [selectedMembers, setSelectedMembers] = useState(() => {
-        const obj = {};
-        members.forEach((m) => {
-          if (initialData) {
-            const status = initialData.participants?.[m.id]?.status;
-            obj[m.id] = status === 'pending' || status === 'won';
-          } else {
-            obj[m.id] = true;
-          }
-        });
-        return obj;
+        showToast('バックアップファイルをダウンロードしました！');
       });
 
-      const handleSubmit = (e) => {
-        e.preventDefault();
-        if (!item.trim()) {
-          setErrorMsg('品目（賞品名）を入力してください');
+      // 2. データをコピー（メモ等に貼付）
+      document.getElementById('btnCopyBackup').addEventListener('click', () => {
+        const jsonStr = createBackupJsonString();
+        const tempArea = document.createElement('textarea');
+        tempArea.value = jsonStr;
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('コピーしました！メモアプリやLINE等に貼り付けて保管できます');
+        } catch (e) {
+          showToast('コピーに失敗しました。ファイル保存をお試しください');
+        }
+        document.body.removeChild(tempArea);
+      });
+
+      // 共通復元ロジック
+      function applyRestoredData(rawText) {
+        try {
+          const parsed = JSON.parse(rawText);
+          if (!parsed || !Array.isArray(parsed.campaigns)) {
+            showToast('バックアップデータの形式が正しくありません');
+            return;
+          }
+          if (Array.isArray(parsed.members) && parsed.members.length === 4) {
+            state.members = parsed.members.map((m, idx) => ({
+              id: m.id || `m${idx + 1}`,
+              name: m.name || DEFAULT_MEMBERS[idx].name,
+              color: COLOR_PALETTE.some(cp => cp.id === m.color) ? m.color : DEFAULT_MEMBERS[idx].color
+            }));
+          }
+          state.campaigns = parsed.campaigns.map(normalizeCampaign);
+          saveData();
+          closeFamilyModal();
+          render();
+          showToast('バックアップデータを復元しました！');
+        } catch (e) {
+          showToast('データの読み込みに失敗しました（文字欠け等をご確認ください）');
+        }
+      }
+
+      // 3. ファイルから復元
+      document.getElementById('inputRestoreFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          applyRestoredData(ev.target.result);
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // 4. 貼り付けて復元
+      document.getElementById('btnRestorePaste').addEventListener('click', () => {
+        const text = document.getElementById('pasteBackupArea').value.trim();
+        if (!text) {
+          showToast('復元するテキストを貼り付けてください');
           return;
         }
-        if (!endDate) {
-          setErrorMsg('応募終了日（期間）を入力してください');
-          return;
-        }
-        const hasAnyParticipant = Object.values(selectedMembers).some(Boolean);
-        if (!hasAnyParticipant) {
-          setErrorMsg('参加する家族を少なくとも1人選択してください');
-          return;
-        }
+        applyRestoredData(text);
+      });
 
-        onSave({
-          manufacturer: manufacturer.trim() || 'メーカー未指定',
-          item: item.trim(),
-          platform: platform.trim() || 'WEB応募',
-          startDate,
-          endDate,
-          unitPrice: Number(unitPrice) || 0,
-          memo: memo.trim(),
-          selectedMembers,
-        });
-      };
-
-      return (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <Icon name="gift" className="w-5 h-5 text-orange-500" />
-                {initialData ? '懸賞情報を編集' : '新しい懸賞を登録'}
-              </h3>
-              <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
-                <Icon name="x" className="w-5 h-5" />
-              </button>
-            </div>
-
-            {errorMsg && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
-                <Icon name="alert-circle" className="w-4 h-4" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">メーカー名・主催</label>
-                <input
-                  type="text"
-                  placeholder="例: サントリー、カルビー"
-                  value={manufacturer}
-                  onChange={(e) => setManufacturer(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  品目（賞品名） <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  placeholder="例: 選べるデジタルギフト 3,000円分"
-                  value={item}
-                  onChange={(e) => setItem(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">募集場所・応募方法</label>
-                <input
-                  type="text"
-                  placeholder="例: LINE、ハガキ、X (Twitter)"
-                  value={platform}
-                  onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm mb-1.5 focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-                <div className="flex flex-wrap gap-1">
-                  {PLATFORM_PRESETS.map((preset) => (
-                    <button
-                      type="button"
-                      key={preset}
-                      onClick={() => setPlatform(preset)}
-                      className={`px-2 py-0.5 text-[11px] rounded-md border transition cursor-pointer ${
-                        platform === preset
-                          ? 'bg-sky-100 text-sky-800 border-sky-300 font-bold'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">応募開始日</label>
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    応募終了日（締切） <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  参加する家族（抽選中ページに表示するメンバー）
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {members.map((m) => {
-                    const isWonLocked = initialData?.participants?.[m.id]?.status === 'won';
-                    const checked = !!selectedMembers[m.id];
-                    return (
-                      <button
-                        type="button"
-                        key={m.id}
-                        disabled={isWonLocked}
-                        onClick={() =>
-                          setSelectedMembers((prev) => ({ ...prev, [m.id]: !prev[m.id] }))
-                        }
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                          isWonLocked
-                            ? 'bg-amber-50 border-amber-300 text-amber-700 opacity-80 cursor-not-allowed'
-                            : checked
-                            ? `${m.bg} ${m.border} ${m.text}`
-                            : 'bg-slate-50 border-slate-200 text-slate-400'
-                        }`}
-                      >
-                        <span className={checked ? 'opacity-100' : 'opacity-20'}>
-                          <Icon name="check" className="w-3.5 h-3.5" />
-                        </span>
-                        <span>{m.name}</span>
-                        {isWonLocked && <span className="text-[10px]">(当選済)</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  単価・賞品相当額（円）
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="例: 3000"
-                  value={unitPrice}
-                  onChange={(e) => setUnitPrice(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-orange-400"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">メモ（任意）</label>
-                <input
-                  type="text"
-                  placeholder="例: バーコード2枚一口、レシート対象商品など"
-                  value={memo}
-                  onChange={(e) => setMemo(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs sm:text-sm"
-                />
-              </div>
-
-              <div className="flex items-center gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="flex-1 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
-                >
-                  キャンセル
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 text-sm font-extrabold text-white bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 rounded-xl shadow-md transition cursor-pointer"
-                >
-                  {initialData ? '変更を保存' : '登録する'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      );
-    }
-
-    // ==================== サブコンポーネント：家族設定＆バックアップモーダル ====================
-    function FamilySettingsModal({ members, onSaveMembers, onClose, onExport, onImport, onResetSample }) {
-      const [draftMembers, setDraftMembers] = useState(members);
-
-      const handleNameChange = (id, name) => {
-        setDraftMembers((prev) => prev.map((m) => (m.id === id ? { ...m, name } : m)));
-      };
-
-      const handleColorChange = (id, preset) => {
-        setDraftMembers((prev) =>
-          prev.map((m) =>
-            m.id === id
-              ? { ...m, color: preset.color, bg: preset.bg, text: preset.text, border: preset.border, bar: preset.bar }
-              : m
-          )
-        );
-      };
-
-      return (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-                <Icon name="users" className="w-5 h-5 text-slate-700" />
-                家族4人の名前・カラー設定
-              </h3>
-              <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
-                <Icon name="x" className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3 mb-6">
-              {draftMembers.map((m, idx) => (
-                <div key={m.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-slate-400 w-12">家族 {idx + 1}</span>
-                    <input
-                      type="text"
-                      value={m.name}
-                      onChange={(e) => handleNameChange(m.id, e.target.value)}
-                      placeholder={`メンバー${idx + 1}`}
-                      className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-bold"
-                    />
-                  </div>
-                  <div className="flex items-center gap-1.5 pl-14">
-                    {COLOR_PRESETS.map((preset) => (
-                      <button
-                        type="button"
-                        key={preset.color}
-                        onClick={() => handleColorChange(m.id, preset)}
-                        className={`w-6 h-6 rounded-full ${preset.bar} transition cursor-pointer ${
-                          m.color === preset.color ? 'ring-2 ring-offset-2 ring-slate-800 scale-110' : 'opacity-60 hover:opacity-100'
-                        }`}
-                        title={preset.label}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <button
-              onClick={() =>
-                onSaveMembers(
-                  draftMembers.map((m, i) => ({
-                    ...m,
-                    name: m.name.trim() || `家族${i + 1}`,
-                  }))
-                )
-              }
-              className="w-full py-2.5 text-sm font-extrabold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow mb-5 transition cursor-pointer"
-            >
-              家族設定を保存する
-            </button>
-
-            <div className="pt-4 border-t border-slate-200 space-y-2">
-              <span className="text-xs font-bold text-slate-500 block">データのバックアップ・管理</span>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={onExport}
-                  className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer"
-                >
-                  <Icon name="download" className="w-3.5 h-3.5" />
-                  <span>ファイル保存</span>
-                </button>
-                <label className="flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                  <Icon name="upload" className="w-3.5 h-3.5" />
-                  <span>ファイル復元</span>
-                  <input type="file" accept=".json" onChange={onImport} className="hidden" />
-                </label>
-              </div>
-              <button
-                type="button"
-                onClick={onResetSample}
-                className="w-full py-1.5 text-[11px] text-slate-400 hover:text-rose-600 transition cursor-pointer"
-              >
-                初期サンプルデータに戻す
-              </button>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+      // 初期化実行
+      loadData();
+      render();
+    })();
   </script>
 </body>
 </html>
